@@ -119,10 +119,36 @@
     },
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "hl7": [
+        "./dist/hl7/index.d.ts"
+      ],
+      "fhir": [
+        "./dist/fhir/index.d.ts"
+      ],
+      "ccda": [
+        "./dist/ccda/index.d.ts"
+      ],
+      "x12": [
+        "./dist/x12/index.d.ts"
+      ],
+      "ncpdp": [
+        "./dist/ncpdp/index.d.ts"
+      ],
+      "astm": [
+        "./dist/astm/index.d.ts"
+      ],
+      "deid": [
+        "./dist/deid/index.d.ts"
+      ]
+    }
+  },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
+    "TRADEMARKS.md",
     "CHANGELOG.md"
   ],
   "sideEffects": false,
@@ -220,6 +246,7 @@
     "check:docs-reference": "cosyte-docs-reference --check",
     "check:docs-content": "cosyte-docs-content",
     "attw": "cosyte-attw",
+    "api-surface": "cosyte-api-surface",
     "version": "changeset version && cosyte-process sync-version && pnpm docs:reference && prettier --write package.json CHANGELOG.md src/index.ts",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
