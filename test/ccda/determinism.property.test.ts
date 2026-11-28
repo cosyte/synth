@@ -1,5 +1,5 @@
 /**
- * The **seed-determinism property** for C-CDA (roadmap §5, §6: mandatory). A seed, and only the seed,
+ * The **seed-determinism property** for C-CDA (mandatory). A seed, and only the seed,
  * determines the output: generating twice yields byte-identical serialized documents, for both the CCD
  * and Referral Note generators and the corpus. This is the property that makes `synth` a reproducible
  * fixture source, and the one `buildCcda`'s default `effectiveTime: new Date()` would silently break

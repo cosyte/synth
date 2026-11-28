@@ -17,7 +17,7 @@
  * Library version string, equal to this package's published `package.json#version`.
  *
  * Changesets owns the bump and rewrites `package.json` only, so the release `version` script runs
- * `scripts/sync-version.mjs` to rewrite this declaration in the same commit, and
+ * `cosyte-process sync-version` to rewrite this declaration in the same commit, and
  * `test/sanity.test.ts` compares the two so a skipped sync goes red instead of shipping a version
  * string that lies.
  *
@@ -33,12 +33,12 @@
  */
 export const VERSION: string = "0.1.12";
 
-// ── Seeded, deterministic PRNG (the reproducibility contract, roadmap §5) ──
+// ── Seeded, deterministic PRNG (the reproducibility contract) ──
 export { createRng, type Rng } from "./rng/rng.js";
 export { splitmix32 } from "./rng/splitmix32.js";
 export { sfc32Next, type Sfc32State } from "./rng/sfc32.js";
 
-// ── The synthetic-safety provider layer (roadmap §4) ──
+// ── The synthetic-safety provider layer ──
 export {
   safe,
   ssn,
@@ -96,7 +96,7 @@ export {
   SYNTHETIC_CITY_NAMES,
 } from "./safe/names-pool.js";
 
-// ── The reproducible Corpus abstraction (roadmap §2, §5) ──
+// ── The reproducible Corpus abstraction ──
 export {
   makeCorpus,
   type Corpus,
@@ -105,10 +105,10 @@ export {
   type SynthFormat,
 } from "./corpus.js";
 
-// ── The profile growth-loop skeleton (roadmap §Phase 1) ──
+// ── The profile growth-loop skeleton ──
 export { defineSynthProfile, type SynthProfile, type SynthProfileSpec } from "./profile.js";
 
-// ── The quirk core (roadmap §Phase 7: the differentiator; format recipes live per-subpath) ──
+// ── The quirk core (format recipes live per-subpath) ──
 export {
   resolveQuirk,
   sameCodeSet,
@@ -123,7 +123,7 @@ export {
   type QuirkRoundTripResult,
 } from "./quirk.js";
 
-// ── Stable fatal codes + the typed error (roadmap §Phase 1) ──
+// ── Stable fatal codes + the typed error ──
 export {
   SYNTH_FATAL_CODES,
   SYNTH_FATAL_MESSAGES,

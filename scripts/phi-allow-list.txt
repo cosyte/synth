@@ -69,7 +69,7 @@ EMAIL cgp@lists.HL7.org
 # every address at a live organizational domain, including one a future fixture might
 # carry by mistake. Narrowest declaration the allow-list has.
 #
-# ▶ AND SAY WHAT IT COSTS, BECAUSE A REFUTER CAUGHT THE FIRST VERSION OF THIS SLICE
+# ▶ AND SAY WHAT IT COSTS, BECAUSE A REVIEWER CAUGHT THE FIRST VERSION OF THIS ENTRY
 # CLAIMING IT COST NOTHING. AN ALLOW-LIST ENTRY IS GLOBAL AND ROUTE-BLIND. It is read
 # once and consumed inside `scanTarget`, so this line clears that one literal address in
 # EVERY mode, `--staged` and `--allow-fixture`-free `paths` mode included, not just in

@@ -40,7 +40,7 @@ jobs:
   # skipped by a condition satisfies its required context, so the lint would stop gating while the
   # ruleset still lists `ci / actionlint`.
   #
-  # Called at a published reference, never `@main` (ST37): a `workflows-*` release of cosyte/.github.
+  # Called at a published reference, never `@main`: a `workflows-*` release of cosyte/.github.
   # Those releases are immutable, so the tag names one commit, and every caller in this repository
   # moves to the next one together. The shared matrix default is Node 22, 24 and 26.
   #

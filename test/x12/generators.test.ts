@@ -1,10 +1,10 @@
 /**
- * Unit tests for the X12 generators (SYNTH-6, roadmap §Phase 5): 837P/I/D, 835, 271. Each generator
+ * Unit tests for the X12 generators: 837P/I/D, 835, 271. Each generator
  * is checked for:
  *
  * - **Envelope identity**, GS-01 / ST-01 / ST-03 per transaction (the built interchange names itself).
  * - **The round-trip contract**, every generated interchange re-parses through `@cosyte/x12` with zero
- *   warnings and re-serializes byte-identically (roadmap §6, the headline gate).
+ *   warnings and re-serializes byte-identically (the headline gate).
  * - **Field fidelity**, the generated identity survives a parse back through `get837Claims` /
  *   `get835` / `get271Eligibility` (the parser is the judge).
  * - **The corpus**, a self-describing, deterministic `Corpus` across all five kinds.

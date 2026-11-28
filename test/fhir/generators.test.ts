@@ -72,7 +72,7 @@ describe("FHIR generator option branches", () => {
     expect(prov).toContain("Encounter/custom-y");
   });
 
-  it("the SYNTH-4 generators honor custom subject/patient references and result wiring", () => {
+  it("the clinical generators honor custom subject/patient references and result wiring", () => {
     expect(serializeResource(generateEncounter({ seed: 2, subject: "Patient/enc-1" }))).toContain(
       "Patient/enc-1",
     );

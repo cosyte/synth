@@ -1,5 +1,5 @@
 /**
- * ASTM **quirk generation** tests (roadmap §Phase 7). The intended-warning contract: every quirk fixture
+ * ASTM **quirk generation** tests. The intended-warning contract: every quirk fixture
  * bare-parses to **exactly** the intended `@cosyte/astm` warning code, and where a public built-in
  * profile tolerates it, the profiled parse re-badges it to `PROFILE_QUIRK_APPLIED`. Plus seed-
  * determinism, the fail-closed `SYNTH_UNSUPPORTED_QUIRK`, and synthetic-safety (the P record is

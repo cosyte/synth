@@ -38,7 +38,7 @@ const workflow = (): string => readFileSync(CI_WORKFLOW, "utf8");
 
 describe("the determinism gate runs alongside the shared pipeline caller", () => {
   it("still calls the shared pipeline, so the universal gates are not replaced", () => {
-    // At a published reference, never `@main` (ST37): pinned to the reference's commit, its name beside it.
+    // At a published reference, never `@main`: pinned to the reference's commit, its name beside it.
     expect(workflow()).toMatch(
       /^ {4}uses: cosyte\/\.github\/\.github\/workflows\/ci\.yml@[0-9a-f]{40} # workflows-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$/m,
     );

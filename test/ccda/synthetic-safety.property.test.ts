@@ -1,7 +1,7 @@
 /**
- * The **synthetic-safety gate** for C-CDA (roadmap §4.4, §6: mandatory, must be ZERO). For arbitrary
+ * The **synthetic-safety gate** for C-CDA (mandatory, must be ZERO). For arbitrary
  * seeds and both document types, **no emitted value falls outside a reserved / synthetic source**, so
- * no generated document can carry real or plausibly-real PHI (roadmap §4.5, the synthetic-safety breach
+ * no generated document can carry real or plausibly-real PHI (the synthetic-safety breach
  * head the refuter attacks).
  *
  * Two sweeps: a **raw cross-cutting sweep** (no issuable-area dashed SSN, no non-reserved email, anywhere

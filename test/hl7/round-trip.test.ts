@@ -76,7 +76,7 @@ describe("HL7 v2 ADT generation: the round-trip harness proof", () => {
       expect(artifact.warnings).toEqual([]);
       expect(artifact.format).toBe("hl7v2");
     }
-    // The default mix is one of every Phase 2 family, cycled, 14 messages = 2 of each.
+    // The default mix is one of every message family, cycled, 14 messages = 2 of each.
     expect(c1.manifest.counts).toEqual({
       "ADT^A01": 2,
       "ADT^A04": 2,
@@ -89,7 +89,7 @@ describe("HL7 v2 ADT generation: the round-trip harness proof", () => {
     expect(hl7Corpus({ seed: 1 }).artifacts).toHaveLength(1);
   });
 
-  it("the ADT-only triggers knob still restricts the corpus (SYNTH-1 back-compat)", () => {
+  it("the ADT-only triggers knob still restricts the corpus (kept for backward compatibility)", () => {
     const c = hl7Corpus({ seed: 42, count: 9, triggers: ["A01", "A04", "A08"] });
     expect(c.manifest.counts).toEqual({ "ADT^A01": 3, "ADT^A04": 3, "ADT^A08": 3 });
   });
@@ -111,7 +111,7 @@ describe("HL7 v2 ADT generation: the round-trip harness proof", () => {
     expect(a).toContain("ADT^A01");
   });
 
-  it("every Phase 2 family round-trips with zero warnings across many seeds", () => {
+  it("every message family round-trips with zero warnings across many seeds", () => {
     for (const kind of ALL_KINDS) {
       for (let seed = 0; seed < 120; seed += 1) {
         const result = roundTrip(generateHl7(kind, seed));

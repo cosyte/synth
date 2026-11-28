@@ -165,7 +165,7 @@
  *     It stays out of scope because `phi-scan-overrides.md` exists to record WHY
  *     a value was tolerated, so scanning it makes the log that satisfies the gate
  *     red the gate. Lifting it is a separate decision with its own false-positive
- *     surface, and this slice deliberately does not take it.
+ *     surface, and this scanner deliberately does not take it.
  *   - THE ROOTS ARE NO LONGER THE WHOLE OF ALL-MODE'S SCOPE. A file outside
  *     `src/`, `test/` and `scripts/` used to be invisible to BOTH routes: the
  *     walk never listed it and `--staged` filtered it out, so every workflow, the
@@ -746,7 +746,7 @@ interface Target {
 // single scope predicate are now separate: `inScanRoot` decides whether an entry is
 // the scan's business, and `isScannable`, which is `inScanRoot` plus the `.md`
 // exemption, decides whether a REGULAR FILE's bytes get read. Every non-regular
-// check keys on the first. The first version of this slice keyed the staged route on
+// check keys on the first. The first version of this change keyed the staged route on
 // the second and asserted the rule anyway: a `.md`-named link refused in all-mode and
 // returned `OK, no hits (0 file(s) scanned)` exit 0 when staged, with `.md` the sole
 // discriminator. That is why the split is here and not inlined at one call site.
@@ -1293,7 +1293,7 @@ function buildTargetsForStaged(): Target[] {
  * `000`, `666`, or `900` to `999`. This is the one place a *synthetic-data generator's* PHI gate must
  * differ from a parser's: `synth` legitimately emits `900-xx-xxxx` never-issued SSNs and a fixed
  * `987-00-432x` display block, and those are *proof of synthetic*, not PHI. A real, issuable SSN
- * (area `001` to `899`, excluding `666`) is still a hard hit (roadmap §4.1, §4.4).
+ * (area `001` to `899`, excluding `666`) is still a hard hit.
  *
  * **This is the SSA half alone, deliberately, and the cost of the other half was measured, not
  * assumed.** A second federal authority issues inside the same `9xx` space (an IRS ITIN is an
@@ -1363,32 +1363,32 @@ function scanTarget(target: Target, allow: AllowList, hits: Hit[]): boolean {
   // The format-agnostic floor: dashed SSN (synthetic-area-aware) + non-test email.
   scanCommonShapes(target.path, text, allow, hits);
 
-  // Structured, field-level detection for the format synth actually generates in Phase 1: HL7 v2.
+  // Structured, field-level detection for the first format synth generated: HL7 v2.
   // A generated fixture is swept at its real PHI loci (PID name / SSN / phone) and every value must be
-  // provably synthetic, the executable, format-aware half of the synthetic-safety gate (roadmap §4.4).
+  // provably synthetic, the executable, format-aware half of the synthetic-safety gate.
   scanHl7(target.path, text, allow, hits);
 
-  // FHIR R4 / US Core (Phase 3). A generated resource (or Bundle) is swept at its real PHI loci:
+  // FHIR R4 / US Core. A generated resource (or Bundle) is swept at its real PHI loci:
   // HumanName (`family`/`given`) and ContactPoint (`telecom` phone), against the synthetic sources.
   // Whole-file JSON is walked structurally; anything else that declares a `resourceType` is read
   // textually. A target doing neither falls straight through.
   scanFhir(target.path, text, allow, hits);
 
-  // C-CDA R2.1 (Phase 4 / SYNTH-5). A generated document is swept at its real PHI loci: every
-  // `name` (`given` / `family`) and any `telecom` phone, document-wide, against the synthetic sources
-  // (roadmap §4.4). Admitted by an `.xml` path or a CDA marker; anything else falls straight through.
+  // C-CDA R2.1. A generated document is swept at its real PHI loci: every
+  // `name` (`given` / `family`) and any `telecom` phone, document-wide, against the synthetic sources.
+  // Admitted by an `.xml` path or a CDA marker; anything else falls straight through.
   scanCcda(target.path, text, allow, hits);
 
-  // X12 EDI (Phase 5 / SYNTH-6). A generated 837 / 835 / 271 is swept at its real PHI loci: NM1 person
+  // X12 EDI. A generated 837 / 835 / 271 is swept at its real PHI loci: NM1 person
   // names + member ids + provider NPIs, PER contact names + phones, and REF*SY provider SSNs, against
-  // the synthetic sources (roadmap §4.4). The X12 identity invariant is the hardest-attacked: a member
+  // the synthetic sources. The X12 identity invariant is the hardest-attacked: a member
   // id must be synthetic-AA-scoped, an XX-qualified NPI must fail the NPI Luhn check (so it can never be
   // a real NPI), and a REF*SY SSN must be in the SSA never-issued range. Non-X12 targets (no ISA header)
   // fall straight through.
   scanX12(target.path, text, allow, hits);
 
-  // NCPDP (Phase 6 / SYNTH-7). Two structurally unrelated standards under one brand, each swept at its
-  // real PHI loci against the synthetic sources (roadmap §4.4):
+  // NCPDP. Two structurally unrelated standards under one brand, each swept at its
+  // real PHI loci against the synthetic sources:
   //   - SCRIPT (XML): patient + prescriber <FirstName>/<LastName>/<MiddleName> must be declared
   //     synthetic; a <NPI> must fail the NPI Luhn check; a <DEANumber> must fail the DEA checksum, so
   //     neither prescriber id can denote a real provider.
@@ -1399,14 +1399,14 @@ function scanTarget(target: Target, allow: AllowList, hits: Hit[]): boolean {
   scanNcpdpScript(target.path, text, allow, hits);
   scanNcpdpTelecom(target.path, text, allow, hits);
 
-  // ASTM E1394 / E1381 (Phase 6 / SYNTH-8). A generated H/P/O/R/C/L record stream (or its E1381-framed
-  // twin) is swept at its real PHI locus, the `P` (patient) record, against the synthetic sources
-  // (roadmap §4.4): every name component (field 6, `Last^First^Middle`) must be declared synthetic, and
+  // ASTM E1394 / E1381. A generated H/P/O/R/C/L record stream (or its E1381-framed
+  // twin) is swept at its real PHI locus, the `P` (patient) record, against the synthetic sources:
+  // every name component (field 6, `Last^First^Middle`) must be declared synthetic, and
   // the practice-assigned (field 3) and laboratory-assigned (field 4) patient ids must be recognized as
   // synthetic-AA-scoped. The detector tolerates a leading frame prefix (`<STX><FN>`), so a framed
   // fixture is swept identically to a bare record stream. DOB (field 8) is intentionally not value-gated:
   // a synthetic DOB is seeded and indistinguishable from a real one, and there is no reserved DOB
-  // range (roadmap §4.3), matching every other synth arm. Non-ASTM targets fall straight through.
+  // range, matching every other synth arm. Non-ASTM targets fall straight through.
   scanAstm(target.path, text, allow, hits);
 
   // The bytes were read, so the target was observed: whatever any individual arm
@@ -1417,7 +1417,7 @@ function scanTarget(target: Target, allow: AllowList, hits: Hit[]): boolean {
 /**
  * Whether an ASTM `P`-record patient id (practice- or laboratory-assigned) is a recognized synthetic
  * shape: minted under the synthetic assigning authority (the `PRA` / `LAB` / `ACC` / `MBR`-prefixed
- * forms `synth` emits, roadmap §4.1, there is no reserved patient-id range for ASTM, so the *namespace*
+ * forms `synth` emits; there is no reserved patient-id range for ASTM, so the *namespace*
  * is the guarantee). A short all-digit id under the synthetic AA is acceptable; a 9-digit SSN-shaped
  * value must instead be in the SSA never-issued range.
  */
@@ -1494,7 +1494,7 @@ function isSyntheticDea(value: string): boolean {
 
 /**
  * Whether an NCPDP member / cardholder / patient id is a recognized synthetic shape: minted under the
- * synthetic assigning authority (the `MBR`-prefixed form `synth` emits; roadmap §4.1, there is no
+ * synthetic assigning authority (the `MBR`-prefixed form `synth` emits; there is no
  * reserved id range so the *namespace* is the guarantee). A 9-digit SSN-shaped value must instead be in
  * the SSA never-issued range.
  */
@@ -1585,7 +1585,7 @@ const TELECOM_PHI_FIELDS: Readonly<Record<string, "name" | "phone" | "id">> = {
  * carry the reserved 555-01xx tail, ids (CY/C2) must be synthetic-AA-scoped, and any prescriber id (DB)
  * that is a 10-digit NPI must fail the Luhn check. A non-Telecom target (no control chars) falls
  * straight through. DOB (C4) is not value-gated: a synthetic DOB is seeded and indistinguishable from
- * a real one, and there is no reserved DOB range (roadmap §4.3), matching every other synth arm.
+ * a real one, and there is no reserved DOB range, matching every other synth arm.
  */
 function scanNcpdpTelecom(path: string, text: string, allow: AllowList, hits: Hit[]): void {
   if (!/[\x1c\x1d\x1e]/.test(text)) return;
@@ -1680,7 +1680,7 @@ function isSyntheticNpi(value: string): boolean {
 
 /**
  * Whether an X12 member/cardholder id is a recognized synthetic shape: minted under the synthetic
- * assigning authority (the `MBR`-prefixed or all-digit forms `synth` emits; roadmap §4.1, there is no
+ * assigning authority (the `MBR`-prefixed or all-digit forms `synth` emits; there is no
  * reserved member-id range so the *namespace* is the guarantee).
  */
 function isSyntheticMemberId(id: string): boolean {
@@ -1704,7 +1704,7 @@ function isSyntheticMemberId(id: string): boolean {
  * A non-X12 target falls straight through. Dates of birth (DMG) are intentionally NOT value-gated:
  * a synthetic DOB is seeded and structurally indistinguishable from a real one, and (like the HL7 /
  * FHIR / C-CDA arms) there is no reserved DOB range to check against; the synthetic guarantee for a DOB
- * is that it is drawn from the seeded generator, not a value pattern (roadmap §4.3).
+ * is that it is drawn from the seeded generator, not a value pattern.
  */
 function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): void {
   if (!isX12(text)) return;

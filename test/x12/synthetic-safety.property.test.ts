@@ -1,5 +1,5 @@
 /**
- * The **synthetic-safety property** for X12 (roadmap §4, §6: mandatory, and the invariant most
+ * The **synthetic-safety property** for X12 (mandatory, and the invariant most
  * attacked here because an 837/271 is identity-dense). For arbitrary seeds and every transaction, no
  * value at a PHI-bearing X12 locus may escape the reserved/synthetic sources:
  *
@@ -10,7 +10,7 @@
  * - **no** `NM1-08 = 34` (raw SSN qualifier) segment is ever emitted.
  *
  * This is the executable proof of the synthetic-by-construction invariant: a generated corpus must pass
- * the same structured checks the `phi-scan` gate runs (roadmap §4.4).
+ * the same structured checks the `phi-scan` gate runs.
  */
 
 import { describe, it, expect } from "vitest";
@@ -136,7 +136,7 @@ describe("X12 synthetic-safety (mandatory property)", () => {
   });
 
   it("member ids emitted in 271 live under the synthetic assigning authority namespace", () => {
-    // The synthetic AA is the guarantee for member ids (no reserved range exists: roadmap §4.1).
+    // The synthetic AA is the guarantee for member ids (no reserved range exists).
     expect(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId).toBe("COSYTE-SYNTH");
   });
 });

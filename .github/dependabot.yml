@@ -2,7 +2,7 @@ version: 2
 
 # Two ecosystems, because the repository has exactly two dependency surfaces: npm (`package.json`
 # and `pnpm-lock.yaml` at the root, the only manifest) and github-actions (`.github/workflows/`).
-# The shape is the parser template's in cosyte/config (EN5): weekly, one pull request per group, and
+# The shape is the shared parser template's: weekly, one pull request per group, and
 # a release becomes eligible a day after it is published (`cooldown`), which keeps a release pulled
 # within hours out of this repository. Security updates are not delayed.
 #

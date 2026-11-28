@@ -8,8 +8,8 @@
  * `exports` map, an ESM-only construct leaking into CJS, a missing subpath entry) that a
  * source-only suite would not. Run after `build`; it consumes `dist/`, not `src/`.
  *
- * WHY THIS FILE NOW RUNS IN A JOB. It ran in NO CI job: only on the meta-repo's local
- * `scripts/verify.sh` ladder, which a contributor is not obliged to run and CI never runs at all. So
+ * WHY THIS FILE NOW RUNS IN A JOB. It ran in NO CI job: only in a local check outside this
+ * repository, which a contributor is not obliged to run and CI never runs at all. So
  * no required check covered the eight published subpaths, and a green PR said nothing about whether
  * they load.
  *
