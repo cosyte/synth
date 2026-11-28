@@ -31,7 +31,7 @@ assert.equal(message.specClean, true);
 assert.deepEqual(message.warnings, []);
 assert.equal(message.byteStable, true);
 
-// The seed, and only the seed, decides the output: same seed, same bytes, on any machine.
+// The seed, and only the seed, decides the output: same seed, same bytes, on the same versions.
 const again = roundTrip(generateAdt({ seed: 12345, trigger: "A01" }));
 assert.equal(again.content, message.content, "the same seed yields byte-identical output");
 const other = roundTrip(generateAdt({ seed: 12346, trigger: "A01" }));

@@ -19,7 +19,7 @@ through `@cosyte/hl7`'s own `buildMessage`, and `roundTrip` feeds it back to the
 ```ts runnable
 import { generateAdt, generateOru, generateHl7, hl7Corpus, roundTrip } from "@cosyte/synth/hl7";
 
-// Same seed → byte-identical message, on any machine, any run.
+// Same seed → byte-identical message, on the same synth and @cosyte/hl7 versions.
 const adt = generateAdt({ seed: 12345, trigger: "A01" });
 const oru = generateOru({ seed: 12345 });
 
