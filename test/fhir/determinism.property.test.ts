@@ -25,7 +25,7 @@ import {
   generateVitalSign,
   usCoreCoverage,
 } from "../../src/fhir/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 

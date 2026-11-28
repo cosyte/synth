@@ -20,7 +20,7 @@ import {
   type AstmQuirkName,
 } from "../../src/astm/index.js";
 import { PROFILE_QUIRK_APPLIED, SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const QUIRKS = Object.keys(ASTM_QUIRKS) as AstmQuirkName[];
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });

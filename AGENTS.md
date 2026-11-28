@@ -44,7 +44,7 @@ pnpm check:docs-reference
 pnpm check:docs-content
 pnpm run determinism:digest
 pnpm run check:determinism-window
-pnpm run acquire:oracle && pnpm run oracle   # needs java and the network
+pnpm run acquire:oracle && pnpm run conformance   # needs java and the network
 pnpm check:no-emdash
 pnpm check:no-internal-refs
 pnpm check:test-selection                    # reads tracked files only: stage a new test first
@@ -80,7 +80,7 @@ reads the title, body, and commit messages for dashes: check yours first with
   in `docs-content/api/` with `pnpm docs:reference`, and the export-surface records under
   `release/` with `pnpm build && pnpm api-surface --all --write`; review both diffs. Every export
   needs a TSDoc summary.
-- Every property test runs through `test/support/property.ts`, never `fc.assert` directly.
+- Every property test runs through `test/_helpers/property.ts`, never `fc.assert` directly.
 - No em or en dashes anywhere, commit messages included.
 - Explanation of how something works belongs in `docs-content/`, not in this file or in `CLAUDE.md`.
 

@@ -90,7 +90,7 @@ pnpm mutate:full && pnpm quality:mutation
 SYNTH_FUZZ_SEED=1 SYNTH_FUZZ_SECONDS=60 pnpm fuzz
 
 # The external FHIR validator (needs Java and the network):
-pnpm run acquire:oracle && pnpm run oracle
+pnpm run acquire:oracle && pnpm run conformance
 ```
 
 ## Current numbers

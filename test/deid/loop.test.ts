@@ -50,7 +50,7 @@ import {
   DEID_LOOP_SKIPPED,
   type DeidLoopResult,
 } from "../../src/deid/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const SEEDS = [0, 1, 42, 999, 2024, 123456] as const;
 

@@ -56,7 +56,7 @@ function oracleJob(): string {
 }
 
 /** The command the gate itself runs. Everything below is anchored on this exact spelling. */
-const GRADING_COMMAND = "pnpm run oracle";
+const GRADING_COMMAND = "pnpm run conformance";
 
 /** The `name:` the grading step carries, which is how the step is found rather than its command. */
 const GRADING_STEP_NAME = "Grade the declared corpus with the external validator";
@@ -107,7 +107,7 @@ describe("the oracle runs in CI alongside the shared pipeline caller", () => {
     // THE WHOLE COMMAND ON ITS OWN LINE, never the substring. `toContain("pnpm run oracle")` is
     // satisfied by `pnpm run oracle:acquire`, by a comment mentioning the gate, and by a job that
     // downloads a validator and never grades with it.
-    expect(oracleJob()).toMatch(/^ *run: pnpm run oracle$/m);
+    expect(oracleJob()).toMatch(/^ *run: pnpm run conformance$/m);
   });
 
   it("spells its commands so none of them can be mistaken for the grading command", () => {
@@ -143,7 +143,7 @@ describe("the oracle runs in CI alongside the shared pipeline caller", () => {
     const grading = gradingStep();
     // The step found by that name really is the one that runs the gate, whole and alone, so the
     // refusals below are asserted about the grading command and not about whatever else is here.
-    expect(grading).toMatch(/^ *run: pnpm run oracle$/m);
+    expect(grading).toMatch(/^ *run: pnpm run conformance$/m);
     expect(grading).not.toContain("|| true");
     // An `if:` on this step is the quieter half of the same move: a step that never runs reports
     // no failure, exactly like one that cannot fail.
@@ -172,7 +172,7 @@ describe("the oracle runs in CI alongside the shared pipeline caller", () => {
     // Order is part of the contract: acquire, then grade. Both ends are whole `run:` lines, so
     // neither index can land on the other step, which is the failure the assertion above closes.
     const acquireAt = job.search(/^ *run: pnpm run acquire:oracle$/m);
-    const gradeAt = job.search(/^ *run: pnpm run oracle$/m);
+    const gradeAt = job.search(/^ *run: pnpm run conformance$/m);
     expect(acquireAt).toBeGreaterThan(-1);
     expect(gradeAt).toBeGreaterThan(-1);
     expect(acquireAt).toBeLessThan(gradeAt);

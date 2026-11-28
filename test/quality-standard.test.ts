@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { propertyRun, propertyTimeout } from "./support/property.js";
+import { propertyRun, propertyTimeout } from "./_helpers/property.js";
 
 const REPO_ROOT = join(import.meta.dirname, "..");
 const WORKFLOWS = join(REPO_ROOT, ".github", "workflows");
@@ -123,6 +123,13 @@ describe("the coverage gates", () => {
     expect(dirs).toBeDefined();
     const listed = [...(dirs ?? "").matchAll(/"([a-z0-9]+)"/gu)].map((m) => m[1]).sort();
     expect(listed).toEqual(["astm", "ccda", "deid", "fhir", "hl7", "ncpdp", "rng", "safe", "x12"]);
+  });
+
+  it("read their numbers from quality-floor.json, the one place a floor is written", () => {
+    const config = read("vitest.config.ts");
+    expect(config).toContain('"quality-floor.json"');
+    // No threshold is typed here: a second copy of the floor could disagree with the first.
+    expect(config).not.toMatch(/\b(?:lines|branches|functions|statements):\s*\d/u);
   });
 });
 

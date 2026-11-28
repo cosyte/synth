@@ -2,7 +2,7 @@
 /**
  * scripts/oracle/run.ts
  *
- * THE ORACLE RUN. Reached by `pnpm run oracle`.
+ * THE ORACLE RUN. Reached by `pnpm run conformance`.
  *
  * Every "spec-clean" claim this package makes today is `artifact.warnings === []` where the artifact
  * was built by the same library that reads it back, so a shared misreading of a standard is
