@@ -72,11 +72,10 @@ jobs:
   # runs every step of `verify` but one in the `windows` job below: see there.
   #
   # A skipped job satisfies a required check, so require `scaling-gate`, `coverage-ratchet` or
-  # `mutation` only while its input below stays on. This caller and the two scheduled callers of
-  # the testing standard are at the release of `398cd4ded647`; the other callers here move at the
-  # next release that changes what they run.
+  # `mutation` only while its input below stays on. Every caller of a shared workflow here names
+  # the same published reference.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@398cd4ded647dddd9f2e220ceb042840f59e1426 # workflows-2026-11-10-398cd4ded647
+    uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
       os: '["ubuntu-latest", "macos-latest"]'
       run-phi-scan: true
