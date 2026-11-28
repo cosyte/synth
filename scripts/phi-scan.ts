@@ -417,10 +417,18 @@ function isScannable(rel: string): boolean {
 // Types
 // ---------------------------------------------------------------------------
 
+/**
+ * A finding: the place (`path` and the `segment` inside it) and the rule (`reason`).
+ *
+ * IT NEVER CARRIES THE TEXT THAT MATCHED. The report goes to stderr, and in CI that stream is the
+ * log of a public repository, so a finding that quoted its match would put a second copy of a real
+ * value in a worse place than the file it was found in. No field here holds the match, so no
+ * reporting path can print it: a detector decides on the token it has in hand and passes on only
+ * where it was and which rule it broke.
+ */
 interface Hit {
   path: string;
   segment: string; // locator (e.g. "(ssn)" / "(email)" or your field id)
-  value: string;
   reason: string;
 }
 
@@ -1314,14 +1322,14 @@ function scanCommonShapes(path: string, content: string, allow: AllowList, hits:
   // Dashed SSN anywhere, a hit UNLESS it is a provably-synthetic never-issued/reserved SSN.
   for (const m of content.matchAll(/\b\d{3}-\d{2}-\d{4}\b/g)) {
     if (isSyntheticSsn(m[0])) continue;
-    hits.push({ path, segment: "(ssn)", value: m[0], reason: "dashed SSN pattern" });
+    hits.push({ path, segment: "(ssn)", reason: "dashed SSN pattern" });
   }
   // Emails whose domain is not an allow-listed reserved / test domain.
   for (const m of content.matchAll(/\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g)) {
     const domain = (m[1] ?? "").toLowerCase();
     if (allow.emails.has(m[0].toLowerCase())) continue;
     if (!allow.emailDomains.has(domain)) {
-      hits.push({ path, segment: "(email)", value: m[0], reason: "email with non-test domain" });
+      hits.push({ path, segment: "(email)", reason: "email with non-test domain" });
     }
   }
 }
@@ -1445,7 +1453,7 @@ function scanAstm(path: string, text: string, allow: AllowList, hits: Hit[]): vo
       const t = token.trim();
       if (t.length < 2) continue; // a single-char middle initial is structurally non-identifying.
       if (!allow.names.has(t.toUpperCase())) {
-        hits.push({ path, segment: "P-6", value: t, reason: "name not declared synthetic" });
+        hits.push({ path, segment: "P-6", reason: "name not declared synthetic" });
       }
     }
 
@@ -1459,7 +1467,6 @@ function scanAstm(path: string, text: string, allow: AllowList, hits: Hit[]): vo
         hits.push({
           path,
           segment: label,
-          value: idValue,
           reason: "patient-id shape not recognized as synthetic-AA-scoped",
         });
       }
@@ -1534,7 +1541,6 @@ function scanNcpdpScript(path: string, text: string, allow: AllowList, hits: Hit
       hits.push({
         path,
         segment: `<${m[1] ?? "Name"}>`,
-        value: token,
         reason: "name not declared synthetic",
       });
     }
@@ -1545,7 +1551,6 @@ function scanNcpdpScript(path: string, text: string, allow: AllowList, hits: Hit
       hits.push({
         path,
         segment: "<NPI>",
-        value,
         reason: "NPI passes the Luhn check, could be a real NPI",
       });
     }
@@ -1556,7 +1561,6 @@ function scanNcpdpScript(path: string, text: string, allow: AllowList, hits: Hit
       hits.push({
         path,
         segment: "<DEANumber>",
-        value,
         reason: "DEA passes the checksum, could be a real DEA registration",
       });
     }
@@ -1594,7 +1598,6 @@ function scanNcpdpTelecom(path: string, text: string, allow: AllowList, hits: Hi
         hits.push({
           path,
           segment: "DB",
-          value,
           reason: "prescriber NPI passes the Luhn check, could be real",
         });
       }
@@ -1605,11 +1608,11 @@ function scanNcpdpTelecom(path: string, text: string, allow: AllowList, hits: Hi
     if (category === "name") {
       const t = value.trim();
       if (t.length > 0 && !allow.names.has(t.toUpperCase())) {
-        hits.push({ path, segment: id, value: t, reason: "name not declared synthetic" });
+        hits.push({ path, segment: id, reason: "name not declared synthetic" });
       }
     } else if (category === "phone") {
       if (/\d{7,}/.test(value.replace(/\D/g, "")) && !isSyntheticPhone(value)) {
-        hits.push({ path, segment: id, value, reason: "phone not in 555-01xx block" });
+        hits.push({ path, segment: id, reason: "phone not in 555-01xx block" });
       }
     } else {
       const t = value.trim();
@@ -1617,7 +1620,6 @@ function scanNcpdpTelecom(path: string, text: string, allow: AllowList, hits: Hi
         hits.push({
           path,
           segment: id,
-          value: t,
           reason: "id not recognized as synthetic-AA-scoped",
         });
       }
@@ -1716,7 +1718,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
         hits.push({
           path,
           segment: "NM1",
-          value: idValue,
           reason: "SSN (NM1 qualifier 34) in fixture",
         });
       }
@@ -1728,7 +1729,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
               hits.push({
                 path,
                 segment: "NM1",
-                value: tok,
                 reason: "name not declared synthetic",
               });
             }
@@ -1738,7 +1738,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
           hits.push({
             path,
             segment: "NM1",
-            value: idValue,
             reason: "member-id shape not recognized as synthetic",
           });
         }
@@ -1747,7 +1746,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
         hits.push({
           path,
           segment: "NM1",
-          value: idValue,
           reason: "NPI passes the Luhn check, could be a real NPI",
         });
       }
@@ -1759,7 +1757,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
             hits.push({
               path,
               segment: "PER",
-              value: tok,
               reason: "contact-name not declared synthetic",
             });
           }
@@ -1773,7 +1770,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
           hits.push({
             path,
             segment: "PER",
-            value: comm,
             reason: "phone without the 555 fake-exchange convention",
           });
         }
@@ -1789,7 +1785,6 @@ function scanX12(path: string, text: string, allow: AllowList, hits: Hit[]): voi
         hits.push({
           path,
           segment: "REF*SY",
-          value,
           reason: "provider SSN not in synthetic range",
         });
       }
@@ -1879,7 +1874,6 @@ function scanCcda(path: string, text: string, allow: AllowList, hits: Hit[]): vo
       hits.push({
         path,
         segment: `name/${m[1] ?? "name"}`,
-        value: token,
         reason: "name not declared synthetic",
       });
     }
@@ -1893,7 +1887,6 @@ function scanCcda(path: string, text: string, allow: AllowList, hits: Hit[]): vo
       hits.push({
         path,
         segment: "telecom",
-        value,
         reason: "phone not in 555-01xx block",
       });
     }
@@ -1938,7 +1931,6 @@ function scanFhir(path: string, text: string, allow: AllowList, hits: Hit[]): vo
         hits.push({
           path,
           segment: "Patient.name",
-          value: token,
           reason: "name not declared synthetic",
         });
       }
@@ -1952,7 +1944,6 @@ function scanFhir(path: string, text: string, allow: AllowList, hits: Hit[]): vo
         hits.push({
           path,
           segment: "Patient.telecom",
-          value: obj["value"],
           reason: "phone not in 555-01xx block",
         });
       }
@@ -2025,7 +2016,6 @@ function scanFhirEmbedded(path: string, text: string, allow: AllowList, hits: Hi
         hits.push({
           path,
           segment: "Patient.name",
-          value: token,
           reason: "name not declared synthetic",
         });
       }
@@ -2048,7 +2038,6 @@ function scanFhirEmbedded(path: string, text: string, allow: AllowList, hits: Hi
         hits.push({
           path,
           segment: "Patient.telecom",
-          value,
           reason: "phone not in 555-01xx block",
         });
       }
@@ -2085,14 +2074,14 @@ function scanHl7(path: string, text: string, allow: AllowList, hits: Hit[]): voi
       const t = token.trim();
       if (t.length === 0) continue;
       if (!allow.names.has(t.toUpperCase())) {
-        hits.push({ path, segment: "PID-5", value: t, reason: "name not declared synthetic" });
+        hits.push({ path, segment: "PID-5", reason: "name not declared synthetic" });
       }
     }
 
     // PID-19: SSN. Any SSN-shaped value must be from a never-issued/reserved area.
     const ssnValue = at(19).trim();
     if (/^\d{9}$/.test(ssnValue.replace(/\D/g, "")) && !isSyntheticSsn(ssnValue)) {
-      hits.push({ path, segment: "PID-19", value: ssnValue, reason: "SSN not in synthetic range" });
+      hits.push({ path, segment: "PID-19", reason: "SSN not in synthetic range" });
     }
 
     // PID-13: phone (XTN). A phone-shaped value must carry the reserved 555-01xx tail.
@@ -2101,7 +2090,6 @@ function scanHl7(path: string, text: string, allow: AllowList, hits: Hit[]): voi
       hits.push({
         path,
         segment: "PID-13",
-        value: phoneValue,
         reason: "phone not in 555-01xx block",
       });
     }
@@ -2130,9 +2118,8 @@ function report(hits: Hit[], scanned: number): void {
   for (const [path, group] of byPath) {
     process.stderr.write(`[phi-scan] HIT: ${path}\n`);
     for (const h of group) {
-      process.stderr.write(
-        `  segment=${h.segment} value=${JSON.stringify(h.value)} (${h.reason})\n`,
-      );
+      // The locus and the rule, under the path above. Never the text that matched: see `Hit`.
+      process.stderr.write(`  segment=${h.segment} (${h.reason})\n`);
     }
   }
   process.stderr.write(
