@@ -498,16 +498,47 @@ describe("phi-scan: the cross-cutting floor catches SSN + email", () => {
     const ssn = digits("123", "-45-", "6789");
     const r = scan("ssn.txt", `patient ssn ${ssn} on file\n`);
     expect(r.code, `stderr: ${r.stderr}`).toBe(1);
-    expect(r.stderr).toContain(ssn);
-    expect(r.stderr).toMatch(/dashed SSN/);
+    expect(r.stderr).toContain("segment=(ssn) (dashed SSN pattern)");
   });
 
   it("catches an email at a non-test domain (exit 1)", () => {
     const email = addr("jane.doe", "hospital", "org");
     const r = scan("email.txt", `contact ${email} for records\n`);
     expect(r.code, `stderr: ${r.stderr}`).toBe(1);
-    expect(r.stderr).toContain(email);
-    expect(r.stderr).toMatch(/non-test domain/);
+    expect(r.stderr).toContain("segment=(email) (email with non-test domain)");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// What a finding prints
+//
+// The report goes to stderr, and in CI that stream is the log of a public repository.
+// A finding that quoted the text it matched would put a second copy of a real value
+// there, so a finding carries the file, the locus inside it, and the rule, and stops.
+// ---------------------------------------------------------------------------
+
+describe("phi-scan: a finding names the place and the rule, never the matched text", () => {
+  it("prints the path, the locus, and the reason, but none of the tokens it matched", () => {
+    // Plainly invented, and assembled for the reason every violator in this file is. The
+    // allow-list declares neither name token, and `.invalid` is a reserved top-level domain
+    // it does not declare either, so the C-CDA arm raises 2 findings and the floor raises 1.
+    const given = token("Zzinvented", "given");
+    const family = token("Zzinvented", "family");
+    const email = addr("zzinvented", "phi-scan", "invalid");
+    const doc = `${VIOLATOR.replace(GIVEN, given).replace(FAMILY, family)}\n<!-- ${email} -->\n`;
+    const r = scan("no-matched-text.xml", doc);
+    expect(r.code, `stderr: ${r.stderr}`).toBe(1);
+
+    // None of the matched text, on either stream.
+    const all = `${r.stdout}${r.stderr}`;
+    for (const planted of [given, family, email]) expect(all).not.toContain(planted);
+
+    // The place and the rule are all there: the file, then a line for each finding.
+    expect(r.stderr).toMatch(/HIT: .*no-matched-text\.xml/);
+    expect(r.stderr).toContain("segment=(email) (email with non-test domain)");
+    expect(r.stderr).toContain("segment=name/given (name not declared synthetic)");
+    expect(r.stderr).toContain("segment=name/family (name not declared synthetic)");
+    expect(r.stderr).toMatch(/\b3 hit\(s\) across 1 file\(s\)/);
   });
 });
 
@@ -1205,7 +1236,12 @@ describe("phi-scan: every structured arm keys off content, not the file extensio
       "</hl7:given>",
     );
     const r = scan("prefixed.xml", prefixed);
-    expect(r.stderr).not.toMatch(new RegExp(GIVEN));
+    // A finding does not print the token it matched, so the limit is pinned on what a finding
+    // does print: the unprefixed family is the only finding, and a second finding, or any at
+    // the given locus, would mean the prefixed element was read.
+    expect(r.stderr).toContain("segment=name/family (name not declared synthetic)");
+    expect(r.stderr).not.toMatch(/segment=name\/given/);
+    expect(r.stderr).toMatch(/\b1 hit\(s\) across 1 file\(s\)/);
   });
 });
 
