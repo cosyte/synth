@@ -39,7 +39,7 @@ import {
   roundTrip,
   usCoreCoverage,
 } from "../../src/fhir/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SD_DIR = join(HERE, "..", "us-core-profiles");

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { cosyteVitest } from "@cosyte/vitest-config";
 
 /**
@@ -10,20 +12,28 @@ import { cosyteVitest } from "@cosyte/vitest-config";
  * directory to the same 100% on its own, so a well-covered directory cannot carry a poorly covered
  * one: the seeded PRNG (`rng`), the synthetic-by-construction value providers (`safe`), and the
  * HL7 v2, FHIR, C-CDA, X12, NCPDP and ASTM generators, and the de-identification round trip
- * (`deid`). A threshold only rises: a line that truly cannot be reached carries an inline
- * `v8 ignore` comment naming its reason, never a lowered number here. `quality-floor.json` holds
- * the same 100 for the ratchet (`pnpm quality:check`).
+ * (`deid`). The numbers are read from `quality-floor.json`, the one place they are written, which
+ * the ratchet (`pnpm quality:check`) holds too. A floor only rises: a line that truly cannot be
+ * reached carries an inline `v8 ignore` comment naming its reason, never a lowered number.
  */
 const COVERAGE_DIRS = ["rng", "safe", "hl7", "fhir", "ccda", "x12", "ncpdp", "astm", "deid"];
 
-/** Every metric at 100. */
-const FULL = { lines: 100, branches: 100, functions: 100, statements: 100 };
+/** The coverage floor for this package, every metric, as `quality-floor.json` records it. */
+const FLOOR = (
+  JSON.parse(readFileSync(new URL("quality-floor.json", import.meta.url), "utf8")) as {
+    packages: Record<
+      string,
+      { coverage: { lines: number; branches: number; functions: number; statements: number } }
+    >;
+  }
+).packages["."]?.coverage;
+if (FLOOR === undefined) throw new Error("quality-floor.json records no coverage floor for '.'");
 
 export default cosyteVitest({
   coverageDirs: COVERAGE_DIRS,
   coverageThresholds: {
-    ...FULL,
-    ...Object.fromEntries(COVERAGE_DIRS.map((dir) => [`src/${dir}/**`, FULL])),
+    ...FLOOR,
+    ...Object.fromEntries(COVERAGE_DIRS.map((dir) => [`src/${dir}/**`, FLOOR])),
   },
   test: {
     // THE SOLE SELECTOR FOR EVERY TEST CI RUNS, and it is guarded: the shared config supplies no

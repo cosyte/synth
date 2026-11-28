@@ -21,7 +21,7 @@ import {
   type CcdaDocumentType,
 } from "../../src/ccda/index.js";
 import { PROFILE_QUIRK_APPLIED, SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
-import { checkProperty, propertyTimeout } from "../support/property.js";
+import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const QUIRKS = Object.keys(CCDA_QUIRKS) as CcdaQuirkName[];
 const DOC_TYPES: readonly CcdaDocumentType[] = ["ccd", "referralNote"];
@@ -48,7 +48,7 @@ describe("C-CDA quirk registry", () => {
 
 // EXPLICIT 60 s CEILINGS ON THE THREE fast-check SWEEPS IN THIS FILE, not a change to the global
 // `testTimeout`. The three are the two in the block directly below and the seed-determinism one
-// further down, each at the shared depth (100 cases on a pull request, `test/support/property.ts`),
+// further down, each at the shared depth (100 cases on a pull request, `test/_helpers/property.ts`),
 // with the ceiling scaled by `propertyTimeout` when a run asks for more; every other test here is a
 // single generate or a small loop, and stays on the 10 s global.
 //

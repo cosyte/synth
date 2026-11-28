@@ -11,7 +11,7 @@ import fc from "fast-check";
 import { serializeCcda } from "@cosyte/ccda";
 
 import { ccdaCorpus, generateCcd, generateReferralNote } from "../../src/ccda/index.js";
-import { checkProperty, propertyTimeout } from "../support/property.js";
+import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 

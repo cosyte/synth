@@ -32,7 +32,7 @@ import {
   luhnMod10,
 } from "../src/safe/index.js";
 import type * as SafeModule from "../src/safe/index.js";
-import { checkProperty } from "./support/property.js";
+import { checkProperty } from "./_helpers/property.js";
 
 /** `src/safe` imported afresh, so its module-level tables are built inside the running case. */
 async function freshSafe(): Promise<typeof SafeModule> {

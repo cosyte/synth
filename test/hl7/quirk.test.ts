@@ -21,7 +21,7 @@ import {
   type Hl7QuirkKind,
 } from "../../src/hl7/index.js";
 import { SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const QUIRKS = Object.keys(HL7_QUIRKS) as Hl7QuirkName[];
 const KINDS: readonly Hl7QuirkKind[] = [

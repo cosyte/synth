@@ -38,7 +38,7 @@ import {
   generateProvenance,
   generateVitalSign,
 } from "../../src/fhir/index.js";
-import { checkProperty, propertyTimeout } from "../support/property.js";
+import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 

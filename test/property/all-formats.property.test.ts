@@ -42,7 +42,7 @@ import { astmCorpus } from "../../src/astm/index.js";
 import { hl7QuirkCorpus } from "../../src/hl7/index.js";
 import { ccdaQuirkCorpus } from "../../src/ccda/index.js";
 import { astmQuirkCorpus } from "../../src/astm/index.js";
-import { checkProperty, propertyTimeout } from "../support/property.js";
+import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const count = (): fc.Arbitrary<number> => fc.integer({ min: 1, max: 4 });
@@ -50,7 +50,7 @@ const count = (): fc.Arbitrary<number> => fc.integer({ min: 1, max: 4 });
 /**
  * This is the cross-format **union** suite: its value is uniform coverage (every format exercised
  * through every mandatory property), and each format's own `test/<fmt>/*.property.test.ts` carries
- * the deeper sweeps. Every property runs at the shared depth (`test/support/property.ts`). `synth`
+ * the deeper sweeps. Every property runs at the shared depth (`test/_helpers/property.ts`). `synth`
  * generation through a full parser builder + round-trip is heavy per case, C-CDA XML and FHIR
  * validation especially, so every property test carries an explicit long timeout, scaled with the
  * depth a run asks for.

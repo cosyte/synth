@@ -34,7 +34,7 @@ import {
   SYNTHETIC_GIVEN_NAMES,
   SYNTHETIC_FAMILY_NAMES,
 } from "../../src/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 

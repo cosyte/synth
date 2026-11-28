@@ -11,7 +11,7 @@ import fc from "fast-check";
 import { serializeX12 } from "@cosyte/x12";
 
 import { generate837, generate835, generate271, x12Corpus } from "../../src/x12/index.js";
-import { checkProperty } from "../support/property.js";
+import { checkProperty } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 

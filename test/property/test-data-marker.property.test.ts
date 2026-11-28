@@ -31,7 +31,7 @@ import { ccdaCorpus } from "../../src/ccda/index.js";
 import { x12Corpus } from "../../src/x12/index.js";
 import { ncpdpCorpus } from "../../src/ncpdp/index.js";
 import { astmCorpus, astmQuirkCorpus } from "../../src/astm/index.js";
-import { checkProperty, propertyTimeout } from "../support/property.js";
+import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const count = (): fc.Arbitrary<number> => fc.integer({ min: 1, max: 4 });

@@ -25,7 +25,7 @@ import {
   type Rng,
 } from "../src/index.js";
 import { animalCode, animalSpecies } from "../src/safe/animal-code.js";
-import { checkProperty } from "./support/property.js";
+import { checkProperty } from "./_helpers/property.js";
 
 const anySeed = (): fc.Arbitrary<number> => fc.integer({ min: -(2 ** 31), max: 2 ** 31 - 1 });
 

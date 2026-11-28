@@ -3,11 +3,11 @@
  * scripts/oracle/acquire.ts
  *
  * THE ACQUISITION STEP. Reached by `pnpm run acquire:oracle`, and run by the CI oracle job before
- * `pnpm run oracle` grades anything.
+ * `pnpm run conformance` grades anything.
  *
  * THAT SCRIPT NAME IS INVERTED ON PURPOSE. `oracle:acquire` is the spelling the rest of this
- * package's namespacing suggests, and it is the one that cannot be used: `pnpm run oracle` is a
- * prefix of `pnpm run oracle:acquire`, the CI wiring suite reads the workflow as text, and a step
+ * package's namespacing suggests, and it is the one that could not be used: the grading command,
+ * then `pnpm run oracle`, was a prefix of `pnpm run oracle:acquire`, the CI wiring suite reads the workflow as text, and a step
  * spelled with the prefix above the grading step is what a search for the grading command finds
  * first. The guard for "no `|| true` on the grading step" was disarmed exactly that way once.
  *

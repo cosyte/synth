@@ -185,7 +185,7 @@
     "check:determinism-window": "tsx scripts/determinism/check-window.ts",
     "determinism:digest": "tsx scripts/determinism/digest.ts",
     "determinism:verify": "tsx scripts/determinism/verify.ts",
-    "oracle": "tsx scripts/oracle/run.ts",
+    "conformance": "tsx scripts/oracle/run.ts",
     "acquire:oracle": "tsx scripts/oracle/acquire.ts",
     "check:no-emdash": "cosyte-no-emdash",
     "check:no-internal-refs": "cosyte-internal-refs",
