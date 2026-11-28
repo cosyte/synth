@@ -8,15 +8,15 @@ description: "What @cosyte/synth is: seeded, reproducible synthetic healthcare f
 # @cosyte/synth
 
 `@cosyte/synth` generates synthetic healthcare test fixtures for Node.js and TypeScript: HL7 v2,
-FHIR R4 and US Core, C-CDA, X12, NCPDP, and ASTM. A seed decides every byte, so a fixture set
-regenerates the same way on any machine, and every name, identifier, date, phone number, and
-address comes from a reserved range or a shipped pool of invented names, so no fixture holds a real
-person's data.
+FHIR R4 and US Core, C-CDA, X12, NCPDP, and ASTM. A seed decides every byte, so on the same
+versions of synth and its parsers a fixture set regenerates the same way, and every name,
+identifier, date, phone number, and address comes from a reserved range or a shipped pool of
+invented names, so no fixture holds a real person's data.
 
 ```ts runnable
 import { generateAdt, roundTrip } from "@cosyte/synth/hl7";
 
-// The same seed gives the same message, on any machine and any run.
+// The same seed gives the same message on the same synth and @cosyte/hl7 versions.
 const message = generateAdt({ seed: 12345, trigger: "A01" });
 
 // It reads back through @cosyte/hl7 with no warnings.

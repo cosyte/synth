@@ -21,7 +21,7 @@ Each generator returns `@cosyte/fhir`'s resource model.
 ```ts runnable
 import { generatePatient, roundTrip } from "@cosyte/synth/fhir";
 
-// The same seed gives the same resource, on any machine and any run.
+// The same seed gives the same resource on the same synth and @cosyte/fhir versions.
 const patient = generatePatient({ seed: 12345, profile: "us-core" });
 
 // Serialized, parsed, and validated by @cosyte/fhir: no errors, and the same bytes again.
