@@ -31,7 +31,7 @@
  * console.log(VERSION);
  * ```
  */
-export const VERSION: string = "0.1.12";
+export const VERSION: string = "0.1.13";
 
 // ── Seeded, deterministic PRNG (the reproducibility contract) ──
 export { createRng, type Rng } from "./rng/rng.js";
