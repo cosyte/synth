@@ -8,7 +8,7 @@
     "version for longer than upstream stays still. A source that names no single version is refused",
     "at the acquisition step rather than resolved there.",
     "",
-    "A VERSION-ADDRESSED SOURCE IS NOT AN IMMUTABLE ONE, so the digest does not get to relax.",
+    "A SOURCE ADDRESSED BY ONE VERSION IS NOT AN IMMUTABLE ONE, so the digest does not get to relax.",
     "Upstream replaces published assets in place, so the sha256 is still the only thing that can",
     "catch the bytes behind a fixed address changing. An EMPTY sha256 is refused, not accepted: an",
     "unrecorded identity read as 'accept anything' is the failure with extra steps. The run prints",

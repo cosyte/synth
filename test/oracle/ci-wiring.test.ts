@@ -95,7 +95,7 @@ const packageScripts = (): Record<string, string> => {
 
 describe("the oracle runs in CI alongside the shared pipeline caller", () => {
   it("still calls the shared pipeline, so the universal gates are not replaced", () => {
-    // At a published reference, never `@main` (ST37): pinned to the reference's commit, its name beside it.
+    // At a published reference, never `@main`: pinned to the reference's commit, its name beside it.
     expect(workflow()).toMatch(
       /^ {4}uses: cosyte\/\.github\/\.github\/workflows\/ci\.yml@[0-9a-f]{40} # workflows-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$/m,
     );
@@ -136,8 +136,8 @@ describe("the oracle runs in CI alongside the shared pipeline caller", () => {
     // `|| true` on the grading step would swallow the exit code. The only tolerated `||` is on the
     // step that prints the verdict after the fact, which is not a gate.
     //
-    // THE STEP IS FOUND BY NAME. It used to be found by slicing from the first occurrence of
-    // `run: pnpm run oracle`, and that slice moved onto a different step the moment one spelled
+    // THE STEP IS FOUND BY NAME. It used to be found by cutting the text at the first occurrence of
+    // `run: pnpm run oracle`, and that cut moved onto a different step the moment one spelled
     // `run: pnpm run oracle:acquire` was inserted above it: the assertion still passed, still read
     // a line, and no longer read the gate's.
     const grading = gradingStep();

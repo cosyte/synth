@@ -268,8 +268,7 @@
  * `test/`. It is NOT a claim that the selection cannot be collapsed, and the limits above are the
  * routes that stayed green.
  *
- * Run it locally with `pnpm check:test-selection`, also reached by `pnpm check`, which is on the
- * meta-repo's `scripts/verify.sh synth` ladder.
+ * Run it locally with `pnpm check:test-selection`, also reached by `pnpm check`.
  */
 
 import { spawnSync } from "node:child_process";

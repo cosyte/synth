@@ -1,5 +1,5 @@
 /**
- * HL7 v2 **quirk generation** tests (roadmap §Phase 7). The headline is the **intended-warning
+ * HL7 v2 **quirk generation** tests. The headline is the **intended-warning
  * contract**: every quirk fixture, bare-parsed by `@cosyte/hl7`, produces **exactly** the intended
  * warning code, and where a public built-in profile claims the deviation, the profiled parse suppresses
  * it. Plus seed-determinism, the fail-closed `SYNTH_UNSUPPORTED_QUIRK`, and that a quirk never disturbs

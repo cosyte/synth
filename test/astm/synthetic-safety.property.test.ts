@@ -1,6 +1,6 @@
 /**
- * The **synthetic-safety property** for ASTM (roadmap §4, §6: mandatory) plus the **spec-clean
- * round-trip** property (roadmap §4.5, the two-headed hazard). For arbitrary seeds and every message,
+ * The **synthetic-safety property** for ASTM (mandatory) plus the **spec-clean
+ * round-trip** property (the two-headed hazard). For arbitrary seeds and every message,
  * no value at the `P` (patient) record's PHI-bearing loci may escape the reserved/synthetic sources:
  *
  * - every patient **name** component (field 6, `Last^First^Middle`, tokens ≥ 2 chars) is from the
@@ -11,7 +11,7 @@
  * And the first head of the hazard: every generated message (bare and framed) round-trips through
  * `@cosyte/astm` **spec-clean**, zero warnings and byte-stable, so a "spec-clean" claim can never
  * hide an unintended warning. This is the executable proof of synthetic-by-construction: the same
- * structured checks the `phi-scan` ASTM arm runs (roadmap §4.4).
+ * structured checks the `phi-scan` ASTM arm runs.
  */
 
 import { describe, it, expect } from "vitest";

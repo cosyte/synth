@@ -246,7 +246,7 @@ function specOf(rng: Rng, variant: Claim837Variant): Build837Spec {
         state: org.address.state,
         postalCode: org.address.zip,
       },
-      // Provider tax id as a never-issued (900-range) SSN at REF*SY, provably synthetic (roadmap §4.1).
+      // Provider tax id as a never-issued (900-range) SSN at REF*SY, provably synthetic.
       references: [{ qualifier: "SY", value: org.taxIdSsn }],
     },
     subscribers: [subscriber],

@@ -1,9 +1,9 @@
 /**
- * Round-trip verification over the **committed** ASTM fixtures (SYNTH-8) and the identity/example-code
+ * Round-trip verification over the **committed** ASTM fixtures and the identity/example-code
  * building blocks. The committed `.astm` (E1394 record) and `.frame` (E1381 framed) fixtures under
  * `test/fixtures/astm/` are the golden inputs a downstream repo pins; each must re-parse through
  * `@cosyte/astm` with zero warnings and re-serialize byte-identically, and each must match what its seed
- * regenerates (the reproducibility contract, roadmap §5).
+ * regenerates (the reproducibility contract).
  */
 
 import { describe, it, expect } from "vitest";
@@ -78,7 +78,7 @@ describe("ASTM identity building blocks", () => {
     const patient = astmPatient(rng);
     expect(patient.practiceAssignedId).toMatch(/^PRA\d+$/);
     expect(patient.laboratoryAssignedId).toMatch(/^LAB\d+$/);
-    // The roadmap's stressed invariant: the practice- and lab-assigned ids stay DISTINCT.
+    // The invariant this format most needs: the practice- and lab-assigned ids stay DISTINCT.
     expect(patient.practiceAssignedId).not.toBe(patient.laboratoryAssignedId);
     expect(patient.birthDate).toMatch(/^\d{8}$/);
     expect(["M", "F"]).toContain(patient.sex);

@@ -1,14 +1,14 @@
 /**
- * The **US Core conformance gate** (roadmap §Phase 3). Every US-Core generator's output is validated by
+ * The **US Core conformance gate**. Every US-Core generator's output is validated by
  * `@cosyte/fhir.validateResource` against the **real, published US Core 6.1.0 `StructureDefinition`s**
  * (committed under `test/us-core-profiles/`, BYO, none is bundled in the package, matching
  * `@cosyte/fhir`'s content-free posture). A resource is US-Core-conformant iff the parser reports **zero
- * `error`/`fatal` findings** against the profile snapshot. This is the firsthand grounding the roadmap
- * requires: the profiles here are the IG's own artifacts, not a summary.
+ * `error`/`fatal` findings** against the profile snapshot. The grounding is firsthand: the profiles
+ * here are the IG's own artifacts, not a summary.
  *
  * The real profiles carry FHIRPath invariants and must-support obligations; `MUST_SUPPORT_ABSENT`,
  * `INVARIANT_UNCHECKED`, and base `dom-*` best-practice findings are advisory (information/warning) and
- * never fail conformance, only an `error` does (roadmap §4.5, the false-spec-clean head).
+ * never fail conformance, only an `error` does (the false-spec-clean head).
  *
  * **The graded set is driven by the coverage surface, not by a list kept here.** The last describe in
  * this file walks every profile `usCoreCoverage()` reports as generated and requires a committed

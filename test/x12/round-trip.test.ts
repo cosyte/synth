@@ -1,5 +1,5 @@
 /**
- * Round-trip verification over the **committed** X12 fixtures (SYNTH-6) and the identity/example-code
+ * Round-trip verification over the **committed** X12 fixtures and the identity/example-code
  * building blocks. The committed `.edi` fixtures under `test/fixtures/x12/` are the golden inputs a
  * downstream repo pins; each must re-parse through `@cosyte/x12` with zero warnings and re-serialize
  * byte-identically, and each must match what its seed regenerates (the reproducibility contract).

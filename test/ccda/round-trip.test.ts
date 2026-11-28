@@ -1,9 +1,9 @@
 /**
- * The **round-trip-through-the-parser gate** for C-CDA (roadmap §6). Every generated document, fed back
+ * The **round-trip-through-the-parser gate** for C-CDA. Every generated document, fed back
  * into `@cosyte/ccda` (serialize → parse → serialize), re-parses with **zero warnings** and
  * re-serializes **byte-identically**: spec-clean by the parser's own judgment, not `@cosyte/synth`'s
  * opinion. Also a golden-fixture regression: the committed fixtures under `test/fixtures/ccda/` must
- * regenerate byte-for-byte from their seeds (the reproducibility contract, roadmap §5).
+ * regenerate byte-for-byte from their seeds (the reproducibility contract).
  */
 
 import { describe, it, expect } from "vitest";

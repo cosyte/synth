@@ -663,7 +663,7 @@ describe("phi-scan: FHIR structured detection catches real-looking PHI", () => {
   });
 });
 
-describe("phi-scan: X12 structured detection (SYNTH-6)", () => {
+describe("phi-scan: X12 structured detection", () => {
   it("passes a clean, generated 837P (all identity synthetic-by-construction)", () => {
     const content = roundTrip(generate837P({ seed: 6001 })).content;
     const r = scan("clean-837p.edi", content);
@@ -701,7 +701,7 @@ describe("phi-scan: X12 structured detection (SYNTH-6)", () => {
   });
 });
 
-describe("phi-scan: NCPDP structured detection (SYNTH-7)", () => {
+describe("phi-scan: NCPDP structured detection", () => {
   it("passes a clean, generated SCRIPT NewRx (all identity synthetic-by-construction)", () => {
     const r = scan("clean-newrx.xml", generateNewRx({ seed: 7001 }));
     expect(r.code, `stderr: ${r.stderr}`).toBe(0);
@@ -763,7 +763,7 @@ describe("phi-scan: NCPDP structured detection (SYNTH-7)", () => {
   });
 });
 
-describe("phi-scan: ASTM structured detection (SYNTH-8)", () => {
+describe("phi-scan: ASTM structured detection", () => {
   it("passes a clean, generated ASTM result message (all P-record identity synthetic)", () => {
     const r = scan("clean-result.astm", generateAstmResult({ seed: 8001 }));
     expect(r.code, `stderr: ${r.stderr}`).toBe(0);
@@ -807,7 +807,7 @@ describe("phi-scan: ASTM structured detection (SYNTH-8)", () => {
   });
 });
 
-describe("phi-scan: synthetic-safety holds in QUIRK mode (SYNTH-9)", () => {
+describe("phi-scan: synthetic-safety holds in QUIRK mode", () => {
   it("passes every HL7 v2 quirk artifact, a quirk deviates structure, never provenance", () => {
     for (const quirk of ["unknown-zsegment", "unknown-escape"] as const) {
       const r = scan(`quirk-${quirk}.hl7`, generateHl7Quirk({ seed: 9101, quirk }).content);
@@ -1022,7 +1022,7 @@ describe("phi-scan: all-mode reconciles what it walked against what git tracks",
     //
     // ENUMERATION IS THE WORD, AND IT IS NOT A HEDGE. This test pins WHICH FILES each
     // mode lists and nothing else. It is structurally blind to the allow-list, which is
-    // global and route-blind: the first version of this slice read it as proof that
+    // global and route-blind: the first version of this test read it as proof that
     // `--staged` was unchanged in every respect, and a refuter falsified that in one
     // command. What the allow-list gained, and the pins that hold it to one literal
     // value, are in the EMAIL block further down.
@@ -1178,7 +1178,7 @@ describe("phi-scan: every structured arm keys off content, not the file extensio
   });
 
   it("reads EVERY name shape it reaches: the scanner skips no token at all", () => {
-    // THE STRONGEST FORM OF THIS SLICE'S CLAIM, and the reason the scanner carries no
+    // THE STRONGEST FORM OF THIS DETECTOR'S CLAIM, and the reason the scanner carries no
     // placeholder rule. Three earlier drafts taught the detector to skip tokens that
     // looked like template syntax, and a refuter broke each one on a shape that put a
     // real surname in the bytes: `Anderson ...` (a containment test), then
@@ -1424,7 +1424,7 @@ describe("phi-scan: a target enumerated and never read is refused", () => {
 // satisfied while two of the three roots went unread. WHAT THAT COST, WHY NOTHING ELSE
 // IN THE SCANNER NOTICED, AND WHAT THE PER-ROOT RULE STILL DOES NOT REACH ARE STATED
 // WHERE THE RULE IS, at the end of `main()` in `scripts/phi-scan.ts` and in that file's
-// limits list. They are not repeated here: this slice's own finding was a measurement
+// limits list. They are not repeated here: this rule's own finding was a measurement
 // copied into five places and bounded correctly in only some of them.
 //
 // WHAT THIS BLOCK ADDS is the executable half. Each case below drives one starved shape
@@ -1902,7 +1902,7 @@ describe("phi-scan: a non-regular in-scope entry refuses the scan, on both route
     // A markdown FILE is out of scope because documentation quotes violator values.
     // A link merely NAMED `.md` says nothing about what is on the other side.
     //
-    // BOTH ROUTES, DELIBERATELY. The first version of this slice ran the staged route's
+    // BOTH ROUTES, DELIBERATELY. The first version of this rule ran the staged route's
     // non-regular check AFTER the `.md` filter, so this exact link refused in all-mode
     // and returned `OK, no hits (0 file(s) scanned)` exit 0 when staged, with `.md`
     // the sole discriminator, while the scanner's own authoritative note claimed the
@@ -1972,7 +1972,7 @@ describe("phi-scan: a non-regular in-scope entry refuses the scan, on both route
         mkdirSync(join(root, "src"), { recursive: true });
         const made = spawnSync("mkfifo", [join(root, "src", "pipe.xml")], { shell: false });
         // NO SILENT SKIP. A case that quietly no-ops when its setup fails is a green
-        // test over nothing, which is the shape this whole slice exists to refuse.
+        // test over nothing, which is the shape this whole suite exists to refuse.
         if (made.status !== 0) throw new Error(`mkfifo failed: ${String(made.stderr)}`);
         return runScannerIn(root, []);
       });
@@ -2004,7 +2004,7 @@ describe("phi-scan: a non-regular in-scope entry refuses the scan, on both route
   });
 
   it("--staged REFUSES the REVERSE typechange: a tracked regular file replaced by a link", () => {
-    // THE FLAG THIS SLICE CHANGED IS `--name-only` -> `--raw`, NOT the status filter.
+    // THE FLAG THIS FIX CHANGED IS `--name-only` -> `--raw`, NOT the status filter.
     // `--diff-filter=d` is an exclusion, so `T` was ALREADY enumerated here, what was
     // missing was the MODE, which `--name-only` does not carry. Both halves measured.
     const { scanned, nameOnly } = withGitRoot((root) => {
@@ -2149,7 +2149,7 @@ describe("phi-scan: EMAIL clears one exact address, not a whole domain", () => {
   });
 
   it("clears that address on `--staged` TOO, which is the cost of a global declaration", () => {
-    // NOT A PASSING NOTE: the slice that added the entry claimed `--staged` was
+    // NOT A PASSING NOTE: the change that added the entry claimed `--staged` was
     // byte-identical to its previous contract, and that was FALSE, because an allow-list
     // entry is read once and consumed inside `scanTarget`, which every mode shares. The
     // ENUMERATION is what stayed byte-identical. This pins the real behaviour on the

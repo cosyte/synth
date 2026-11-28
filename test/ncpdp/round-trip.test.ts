@@ -1,5 +1,5 @@
 /**
- * Round-trip verification over the **committed** NCPDP fixtures (SYNTH-7) and the identity/example-code
+ * Round-trip verification over the **committed** NCPDP fixtures and the identity/example-code
  * building blocks. The committed `.xml` (SCRIPT) and `.ncpdp` (Telecom) fixtures under
  * `test/fixtures/ncpdp/` are the golden inputs a downstream repo pins; each must re-parse through
  * `@cosyte/ncpdp` with zero warnings and re-serialize byte-identically, and each must match what its

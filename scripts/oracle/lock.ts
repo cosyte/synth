@@ -22,7 +22,7 @@
  * `planAcquisition` turns that into a named refusal at the acquisition step, before anything is
  * downloaded.
  *
- * A VERSION-ADDRESSED SOURCE IS STILL NOT AN IMMUTABLE ONE. Upstream replaces published assets in
+ * A SOURCE ADDRESSED BY ONE VERSION IS STILL NOT AN IMMUTABLE ONE. Upstream replaces published assets in
  * place, so the digest comparison in `acquisition.ts` stays exactly as strict as it is: this file
  * removes the drift that was guaranteed, not the drift that is possible.
  */

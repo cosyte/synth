@@ -11,8 +11,7 @@ name: Weekly mutation
 #
 # The run never commits: to raise the floor, run `pnpm mutate:full` and
 # `pnpm quality:raise --skip coverage`, and open a pull request. The shared job is cosyte/.github's
-# weekly-mutation.yml; the standard is cosyte/config's
-# documentation/decisions/0004-the-testing-standard.md.
+# weekly-mutation.yml.
 
 on:
   schedule:

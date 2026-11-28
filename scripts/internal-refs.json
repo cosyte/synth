@@ -1,6 +1,7 @@
 {
   "$comment": [
-    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`, ST34) for this repository: no item identifiers, phase or wave words, ADR numbers, internal paths or traceability markers on what a consumer reads. That is the README, LICENSE, docs-content/, the npm description and keywords, the doc comments that compile into the shipped declarations, and the string literals in src/, which reach a consumer as a string this package writes into the fixtures it generates.",
+    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`) for this repository. Every file here is public, so the gate reads, beside the files it always reads (the changesets, CLAUDE.md, AGENTS.md, the workflows, and the comments and string literals under src/ and test/): the README, LICENSE, docs-content/, the npm description and keywords, the doc comments that compile into the shipped declarations, the string literals in src/ (which reach a consumer as a string this package writes into the fixtures it generates), and the scripts, benches, examples, and root configuration files, whole.",
+    "scripts/internal-refs.json, this file, is left out by its literal path: its self-test samples are internal references on purpose, so that each rule is shown catching one.",
     "SYNTH is this repository's item prefix AND the marker it writes into generated output (SYNTH-FAC, SYNTH-LIS, SYNTH-ANALYZER), so those three markers are declared as designations the gate never flags.",
     "The samples are the ones this repository's own gate carried, so every self-test it ran still runs here.",
     "slice-after-the-or-each and phase-before-a-prose-word keep what this repository's own gate caught and the shared rules let through since 0.1.5 and 0.1.6: `the` and `each` before `slice`, and `phase` before a prose word or after a hyphenated word.",
@@ -61,7 +62,24 @@
   "surfacePaths": [
     "README.md",
     "LICENSE",
-    "docs-content"
+    "docs-content",
+    "scripts",
+    ":(exclude)scripts/internal-refs.json",
+    "bench",
+    "examples",
+    ".github/dependabot.yml",
+    ".claude",
+    "eslint.config.js",
+    "stryker.config.mjs",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "vitest.mutation.config.ts",
+    "vitest.perf.config.ts",
+    "phi-scan-overrides.md",
+    "TRADEMARKS.md",
+    "cosyte-process.config.json",
+    "cosyte-docs-content.config.json",
+    "pnpm-workspace.yaml"
   ],
   "accountedTarballFiles": [
     "CHANGELOG.md",

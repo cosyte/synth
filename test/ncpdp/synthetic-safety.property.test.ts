@@ -1,5 +1,5 @@
 /**
- * The **synthetic-safety property** for NCPDP (roadmap §4, §6: mandatory, and the invariant most
+ * The **synthetic-safety property** for NCPDP (mandatory, and the invariant most
  * attacked here because SCRIPT + Telecom carry patient **and** prescriber identity, including the DEA
  * that X12 did not have). For arbitrary seeds and every transaction, no value at a PHI-bearing locus may
  * escape the reserved/synthetic sources:
@@ -12,7 +12,7 @@
  * - every patient / cardholder **id** (Telecom CY/C2) is synthetic-AA-scoped (`MBR`-prefixed).
  *
  * This is the executable proof of the synthetic-by-construction invariant: a generated corpus must pass
- * the same structured checks the `phi-scan` gate runs (roadmap §4.4).
+ * the same structured checks the `phi-scan` gate runs.
  */
 
 import { describe, it, expect } from "vitest";

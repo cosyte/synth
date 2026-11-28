@@ -1,5 +1,5 @@
 /**
- * The **consolidated conformance property suite** (roadmap §6, §Phase 9). Every one of the six
+ * The **consolidated conformance property suite**. Every one of the six
  * spec-clean format generators is driven through the **same three mandatory properties**, so no format
  * can silently ship without one, and a new format added later fails this suite until it satisfies all
  * three:
@@ -13,7 +13,7 @@
  * Plus the **intended-warning** property for the three quirk formats (HL7 v2 / C-CDA / ASTM): a quirk
  * corpus is deliberately off-spec, so every quirk artifact must carry a **non-empty** intended-warning
  * set (a quirk that produced no coded deviation is a vacuous quirk) while synthetic-safety **still**
- * holds over the quirk output (a quirk changes structure, never provenance, roadmap §7).
+ * holds over the quirk output (a quirk changes structure, never provenance).
  *
  * Non-vacuity is asserted directly: the format registry is proved to cover every {@link SynthFormat},
  * every corpus is proved non-empty with non-trivial content, and the per-format synthetic-safety loci

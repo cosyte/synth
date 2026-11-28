@@ -1,5 +1,5 @@
 /**
- * The **`@cosyte/deid` pairing loop** (roadmap §Phase 8): the closed-loop co-validation harness.
+ * The **`@cosyte/deid` pairing loop**: the closed-loop co-validation harness.
  *
  * These tests exercise the loop end to end across every covered format and assert its three contracts:
  * the **removal** side (no planted synthetic PHI sentinel survives de-identification), the **over-scrub**

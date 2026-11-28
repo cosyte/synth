@@ -1,5 +1,5 @@
 /**
- * C-CDA **quirk generation** tests (roadmap §Phase 7). The intended-warning contract: every quirk
+ * C-CDA **quirk generation** tests. The intended-warning contract: every quirk
  * fixture bare-parses to **exactly** the intended `@cosyte/ccda` warning code, and the matching public
  * profile **re-badges** it to `PROFILE_QUIRK_APPLIED`. Plus seed-determinism, the fail-closed
  * `SYNTH_UNSUPPORTED_QUIRK`, and that a quirk never disturbs the synthetic identity.

@@ -67,7 +67,7 @@ class Sfc32Rng implements Rng {
   public constructor(seed: number) {
     this.seed = seed | 0;
     // Expand the single seed into four well-distributed state words. Seeding sfc32 directly from the
-    // raw seed gives poor low-bit behavior; splitmix32 is the standard fix (bryc / roadmap §5).
+    // raw seed gives poor low-bit behavior; splitmix32 is the standard fix (bryc).
     const mix = splitmix32(this.seed);
     this.#state = { a: mix(), b: mix(), c: mix(), d: mix() };
     // A short warm-up so nearby seeds diverge immediately.

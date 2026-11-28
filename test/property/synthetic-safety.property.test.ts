@@ -1,5 +1,5 @@
 /**
- * The **synthetic-safety gate** (roadmap §4.4, §6: mandatory, must be ZERO). This is the executable
+ * The **synthetic-safety gate** (mandatory, must be ZERO). This is the executable
  * proof of the #1 invariant: for arbitrary seeds and the wired format, **no emitted value falls outside
  * a reserved / synthetic source**, so no generated value can be real or plausibly-real PHI. It is the
  * inverse of `deid`'s leak test: where `deid` proves real PHI is gone, this proves plausibly-real PHI
@@ -133,7 +133,7 @@ describe("synthetic-safety gate, generated HL7 output (must be ZERO)", () => {
     );
   });
 
-  it("every Phase 2 family's PID loci are provably synthetic and leak no real-data shape", () => {
+  it("every message family's PID loci are provably synthetic and leak no real-data shape", () => {
     checkProperty(
       fc.property(seed(), fc.constantFrom(...ALL_KINDS), (s, kind) => {
         const content = generateHl7(kind, s).toString();
