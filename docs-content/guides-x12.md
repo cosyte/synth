@@ -29,7 +29,7 @@ Each returns `@cosyte/x12`'s interchange model.
 ```ts runnable
 import { generate837P, roundTrip } from "@cosyte/synth/x12";
 
-// The same seed gives the same EDI, on any machine and any run.
+// The same seed gives the same EDI on the same synth and @cosyte/x12 versions.
 const result = roundTrip(generate837P({ seed: 12345 }));
 result.warnings; // => []
 result.byteStable; // => true

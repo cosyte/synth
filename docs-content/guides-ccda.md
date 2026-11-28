@@ -26,7 +26,7 @@ spec-clean document parses with no warnings and gives the same bytes:
 ```ts runnable
 import { generateCcd, roundTrip } from "@cosyte/synth/ccda";
 
-// The same seed gives the same document, on any machine and any run.
+// The same seed gives the same document on the same synth and @cosyte/ccda versions.
 const { warnings, byteStable } = roundTrip(generateCcd({ seed: 12345 }));
 
 [warnings.length, byteStable]; // => [0, true]

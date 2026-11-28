@@ -6,7 +6,7 @@
  * `state = seed`-style initialization.
  *
  * Zero-dependency, `Math.random`-free (lint-enforced): the whole point of the library is that a seed,
- * and only the seed, determines the output, on any machine, any run.
+ * and only the seed, determines the output, on the same versions of this package and its parsers.
  *
  * @module
  */

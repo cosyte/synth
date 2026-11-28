@@ -12,6 +12,7 @@
  */
 
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -76,6 +77,15 @@ describe("the oldest allowed Node.js", () => {
 
 describe("a generated value", () => {
   it("is an instance of the class the caller imports from the parser", async () => {
+    if ("Deno" in globalThis) {
+      // Inside Deno's test runner the loader falls back to the parser's CommonJS entry, as
+      // src/peer.ts documents, so the value is an instance of the class a `require` gives.
+      const required = createRequire(import.meta.url)("@cosyte/ccda") as {
+        CcdaDocument: abstract new (...args: never[]) => unknown;
+      };
+      expect(generateCcd({ seed: 1 })).toBeInstanceOf(required.CcdaDocument);
+      return;
+    }
     const { CcdaDocument } = await import("@cosyte/ccda");
     expect(generateCcd({ seed: 1 })).toBeInstanceOf(CcdaDocument);
   });

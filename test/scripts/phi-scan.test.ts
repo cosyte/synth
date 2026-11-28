@@ -1977,7 +1977,10 @@ describe("phi-scan: a non-regular in-scope entry refuses the scan, on both route
         return runScannerIn(root, []);
       });
       expect(r.code, `stdout: ${r.stdout}`).toBe(2);
-      expect(r.stderr).toContain("src/pipe.xml (a FIFO)");
+      // Deno's `node:fs` does not report a FIFO as one (`isFIFO()` is false), so under Deno the
+      // scanner still refuses the entry, with the kind it can name: not a regular file.
+      const kind = "Deno" in globalThis ? "not a regular file" : "a FIFO";
+      expect(r.stderr).toContain(`src/pipe.xml (${kind})`);
     },
   );
 
