@@ -240,7 +240,15 @@ describe("loadPeer and lazyPeer", () => {
 
   it("loads the same parser module an import of it gives", async () => {
     const hl7 = await import("@cosyte/hl7");
-    expect(lazyPeer<typeof hl7>("@cosyte/hl7")().parseHL7).toBe(hl7.parseHL7);
+    const loaded = lazyPeer<typeof hl7>("@cosyte/hl7")().parseHL7;
+    if ("Deno" in globalThis) {
+      // Inside Deno's test runner `import.meta.resolve` throws, so the loader falls back to the
+      // parser's CommonJS entry, as src/peer.ts documents: the module a `require` of it gives.
+      const required = module.createRequire(import.meta.url)("@cosyte/hl7") as typeof hl7;
+      expect(loaded).toBe(required.parseHL7);
+      return;
+    }
+    expect(loaded).toBe(hl7.parseHL7);
   });
 });
 
