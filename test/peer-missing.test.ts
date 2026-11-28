@@ -85,6 +85,13 @@ function thrown(load: () => unknown): unknown {
   throw new Error("expected a throw");
 }
 
+/**
+ * The code of the error a failed load of an ES module build raises. Inside Deno's test runner
+ * `import.meta.resolve` throws, so the loader falls back to `require` there, as src/peer.ts
+ * documents, and the error is `require`'s own.
+ */
+const esmNotFound = "Deno" in globalThis ? "MODULE_NOT_FOUND" : "ERR_MODULE_NOT_FOUND";
+
 describe("a parser that is not installed", () => {
   for (const build of ["esm", "cjs"] as const) {
     it(`throws SYNTH_PEER_NOT_INSTALLED naming it and its install command (${build} build)`, () => {
@@ -99,7 +106,7 @@ describe("a parser that is not installed", () => {
       // The error Node.js raised is kept, with its own code.
       const cause = synth.cause as { code?: unknown };
       expect(cause).toBeInstanceOf(Error);
-      expect(cause.code).toBe(build === "esm" ? "ERR_MODULE_NOT_FOUND" : "MODULE_NOT_FOUND");
+      expect(cause.code).toBe(build === "esm" ? esmNotFound : "MODULE_NOT_FOUND");
     });
 
     it(`names the package, not the subpath, for a subpath peer (${build} build)`, () => {
@@ -114,7 +121,7 @@ describe("a parser that is not installed", () => {
       expect(error).not.toBeInstanceOf(SynthError);
       expect(String((error as Error).message)).toContain("synth-test-absent-dependency");
       expect((error as { code?: unknown }).code).toBe(
-        build === "esm" ? "ERR_MODULE_NOT_FOUND" : "MODULE_NOT_FOUND",
+        build === "esm" ? esmNotFound : "MODULE_NOT_FOUND",
       );
     });
   }
