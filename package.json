@@ -220,6 +220,7 @@
     "check:docs-reference": "cosyte-docs-reference --check",
     "check:docs-content": "cosyte-docs-content",
     "attw": "cosyte-attw",
+    "api-surface": "cosyte-api-surface",
     "version": "changeset version && cosyte-process sync-version && pnpm docs:reference && prettier --write package.json CHANGELOG.md src/index.ts",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",

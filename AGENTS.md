@@ -77,7 +77,9 @@ reads the title, body, and commit messages for dashes: check yours first with
   after any change to `src/` or to a sibling parser's version.
 - A change to anything in the npm tarball (`src/`, `README.md`, or a `package.json` field npm shows)
   carries a patch changeset (`pnpm changeset`). A change to an export regenerates the API reference
-  in `docs-content/api/` with `pnpm docs:reference`; every export needs a TSDoc summary.
+  in `docs-content/api/` with `pnpm docs:reference`, and the export-surface records under
+  `release/` with `pnpm build && pnpm api-surface --all --write`; review both diffs. Every export
+  needs a TSDoc summary.
 - Every property test runs through `test/support/property.ts`, never `fc.assert` directly.
 - No em or en dashes anywhere, commit messages included.
 - Explanation of how something works belongs in `docs-content/`, not in this file or in `CLAUDE.md`.
