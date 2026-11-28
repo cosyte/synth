@@ -26,7 +26,7 @@ layer. Install `@cosyte/astm` alongside it ([Installation](./installation.md)).
 ```ts runnable
 import { astmRoundTrip, generateAstmResult } from "@cosyte/synth/astm";
 
-// The same seed gives the same record stream, on any machine and any run.
+// The same seed gives the same record stream on the same synth and @cosyte/astm versions.
 const result = astmRoundTrip(generateAstmResult({ seed: 12345 }));
 result.warnings; // => []
 result.byteStable; // => true

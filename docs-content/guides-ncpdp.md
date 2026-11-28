@@ -28,7 +28,7 @@ Each returns the serialized message as a string.
 ```ts runnable
 import { generateNewRx, scriptRoundTrip } from "@cosyte/synth/ncpdp";
 
-// The same seed gives the same SCRIPT XML, on any machine and any run.
+// The same seed gives the same SCRIPT XML on the same synth and @cosyte/ncpdp versions.
 const result = scriptRoundTrip(generateNewRx({ seed: 12345 }));
 result.warnings; // => []
 result.byteStable; // => true
