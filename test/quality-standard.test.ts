@@ -178,30 +178,18 @@ describe("the property tests", () => {
 });
 
 describe("the workflow callers", () => {
-  it("ci.yml turns on macOS, Bun, the coverage ratchet and the mutation job", () => {
+  it("ci.yml turns on macOS, Windows, Bun, Deno, the coverage ratchet and the mutation job", () => {
     const ci = read(".github", "workflows", "ci.yml");
-    for (const input of ["run-bun", "run-coverage-ratchet", "run-mutation"]) {
+    for (const input of ["run-bun", "run-deno", "run-coverage-ratchet", "run-mutation"]) {
       expect(ci).toMatch(new RegExp(`^      ${input}: true$`, "mu"));
     }
-    expect(ci).toMatch(/^ {6}os: '\["ubuntu-latest", "macos-latest"\]'$/mu);
+    expect(ci).toMatch(/^ {6}os: '\["ubuntu-latest", "macos-latest", "windows-latest"\]'$/mu);
   });
 
-  it("ci.yml runs the suite on Windows in a job of its own, every step of verify but attw", () => {
+  it("ci.yml runs Windows in the shared verify matrix, attw included, not in a job of its own", () => {
     const ci = read(".github", "workflows", "ci.yml");
-    const job = /^ {2}windows:\n((?: {4}.*\n|\n)+)/mu.exec(ci)?.[1] ?? "";
-    expect(job).toContain("runs-on: windows-latest");
-    for (const step of [
-      "pnpm typecheck",
-      "pnpm lint",
-      "pnpm format:check",
-      "pnpm phi-scan",
-      "pnpm test",
-      "pnpm test:coverage",
-      "pnpm build",
-    ]) {
-      expect(job).toMatch(new RegExp(`run: ${step.replace(".", "\\.")}$`, "mu"));
-    }
-    expect(job).not.toMatch(/run: pnpm attw/u);
+    expect(ci).not.toMatch(/^ {2}windows:$/mu);
+    expect(ci).not.toMatch(/runs-on: windows-latest/u);
   });
 
   it("the nightly property run and the sharded weekly mutation run are scheduled, at the reference ci.yml uses", () => {

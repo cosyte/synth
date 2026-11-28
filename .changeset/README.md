@@ -7,7 +7,10 @@ the **version bump**, the **publish**, and the **release section in `CHANGELOG.m
 `CHANGELOG.md`, whose sections above `## Released before this file was generated` are generated
 output.
 
-Add a changeset for every meaningful change:
+A change to anything in the npm tarball gets a changeset: `src/`, `README.md`, or a `package.json`
+field npm shows. A change to `docs-content/`, the tests, CI, or the scripts gets none, and an empty
+changeset (`changeset add --empty`) is never written. A change that moves the committed determinism
+baseline gets one whatever it touches, as the last section below says. Create one with:
 
 ```bash
 pnpm changeset
@@ -17,8 +20,9 @@ Every changeset is a **patch**. That is the rule for every Cosyte package: patch
 minor, never major, whatever the change does to the published package. A new export, a new option,
 a fix, a documentation change and a breaking change are all released as a patch.
 
-A patch that breaks a caller says so in its summary: what changed, and what a caller must change to
-keep working. The version number alone tells a consumer nothing, so the summary has to.
+A patch that breaks a caller says so in its summary, in a paragraph that opens
+`What a caller must change:` and says what to edit. A change that needs nothing from callers carries
+no such paragraph. The version number alone tells a consumer nothing, so the summary has to.
 
 The opening sentence of a summary becomes its bullet in the GitHub release, and the release refuses
 a bullet over 400 characters. Keep that first sentence short and put the detail in the sentences

@@ -31,9 +31,11 @@ a guaranteed-non-colliding synthetic source.**
   email, address, or IP not sourced from a reserved range or a shipped clearly-fake pool (see the
   posture below). This is the inverse of a de-identifier: `deid` proves real PHI is _gone_; `synth`
   proves plausibly-real PHI was _never generated_.
-- **Deterministic.** The same seed yields **byte-identical** output on any machine, any run, the
-  property every downstream regression and golden-file suite depends on. Determinism is threaded
-  through a hand-rolled seeded PRNG (`splitmix32`/`sfc32`); `Math.random` is lint-banned in `src/`.
+- **Deterministic.** The same seed yields **byte-identical** output within a version window (the
+  same `synth` release and the same parser versions; see
+  [below](#determinism-holds-within-a-version-window)), the property every downstream regression
+  and golden-file suite depends on. Determinism is threaded through a hand-rolled seeded PRNG
+  (`splitmix32`/`sfc32`); `Math.random` is lint-banned in `src/`.
 
 ## Who checks the output, and who does not
 
