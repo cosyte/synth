@@ -80,9 +80,9 @@ describe("a generated value", () => {
     if ("Deno" in globalThis) {
       // Inside Deno's test runner the loader falls back to the parser's CommonJS entry, as
       // src/peer.ts documents, so the value is an instance of the class a `require` gives.
-      const required = createRequire(import.meta.url)(
-        "@cosyte/ccda",
-      ) as typeof import("@cosyte/ccda");
+      const required = createRequire(import.meta.url)("@cosyte/ccda") as {
+        CcdaDocument: abstract new (...args: never[]) => unknown;
+      };
       expect(generateCcd({ seed: 1 })).toBeInstanceOf(required.CcdaDocument);
       return;
     }
