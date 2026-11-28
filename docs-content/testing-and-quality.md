@@ -47,7 +47,8 @@ the two.
   prints the seed and path that replay it:
   `COSYTE_PROPERTY_SEED=<seed> COSYTE_PROPERTY_PATH=<path>` and the one test file.
 - **The coverage gate** runs with the suite, and a floor that is not met fails the pull request.
-  `quality-floor.json` records the coverage and mutation floors, and a floor only rises.
+  `quality-floor.json` records the coverage and mutation floors, and a floor only rises: it is
+  raised with `pnpm quality:raise` after a full mutation run, in a pull request of its own.
 - **Mutation testing** runs on a pull request over the source files it changes, and every mutant in
   a changed line must be killed. The whole package is mutated twice a week, and the score is held to
   its floor.
@@ -62,6 +63,9 @@ the two.
   a phone number outside `555-0100` to `555-0199`, and an email address outside the reserved
   `example` domains on any of these pages.
 - **Package checks** run in CI on every pull request.
+- **The scaling gate** (`pnpm test:perf`) runs as its own job on every pull request. It fails when a
+  corpus generator's cost grows faster than the number of artifacts it builds, and it never runs
+  under coverage.
 
 ## Run them yourself
 
@@ -73,6 +77,7 @@ pnpm phi-scan                # the PHI scan over the repository
 pnpm quality:check           # coverage against quality-floor.json, after test:coverage
 pnpm run determinism:digest  # this engine's digests of the declared corpus
 pnpm build && pnpm smoke     # ESM and CommonJS import of every subpath
+pnpm test:perf               # the scaling gate of every corpus generator
 
 # Every property at the nightly depth:
 COSYTE_PROPERTY_RUNS=10000 pnpm test:property

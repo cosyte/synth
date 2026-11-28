@@ -10,26 +10,8 @@ on npm, no runtime deps.
 
 ## Gate
 
-From the repo root, in order; comments name the workflow. pnpm 10 (`packageManager`) must be first
-on PATH, as AGENTS.md says: tests call `pnpm build`, and pnpm 12 refuses this repo.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm format:check   # ci.yml, the shared cosyte/.github ci.yml
-pnpm phi-scan                 # ci.yml; the pre-commit hook runs `pnpm phi-scan --staged`
-pnpm test && pnpm test:coverage && pnpm build && pnpm attw   # ci.yml; coverage floor 100%
-pnpm quality:check --base origin/main   # ci.yml coverage-ratchet; mutation job and weekly run in CI
-pnpm examples && pnpm smoke   # ci.yml examples job, smoke.yml
-pnpm check:install            # install.yml: packs this tree and installs it (needs the network)
-pnpm check:test-selection && pnpm check:docs-reference && pnpm check:docs-content  # CI workflows
-pnpm run determinism:digest && pnpm run check:determinism-window   # ci.yml; digest on 22, 24, 26
-pnpm run acquire:oracle && pnpm run oracle   # ci.yml oracle job: needs `java` and the network
-pnpm check:no-emdash && pnpm check:no-internal-refs   # no-emdash.yml, no-internal-refs.yml
-pnpm check:readme && pnpm check:claude-card && pnpm check:catalog && pnpm check:process
-```
-
-Only CI runs the shared prepublish checks, actionlint and CodeQL. `no-emdash.yml` also reads the PR
-title, body and commits: check yours with `pnpm check:no-emdash --stdin pr < body.md` first.
+The gate is written once, in AGENTS.md under `## The gate`, in the order CI runs it. pnpm 10
+(`packageManager`) must be first on PATH: tests call `pnpm build`, and pnpm 12 refuses this repo.
 
 ## Hazard
 

@@ -74,6 +74,25 @@ console.log(`${String(corpus.artifacts.length)} messages in ${elapsed.toFixed(1)
 corpus.artifacts.length; // => 70
 ```
 
+## Run the benchmark suite
+
+The suite runs against the built package. A reading reports throughput, latency at the 50th, 95th,
+and 99th percentiles, allocations, peak memory, a long run for leaks, and the import time and gzip
+size of the root entry. The profile adds the peak memory and single-call time of every size of a
+thousand artifacts or more, the import time of each subpath, the cost of a seed, and a CPU and heap
+profile of the hottest paths.
+
+```bash
+pnpm build
+pnpm bench:reading --out bench-results/reading.json --summary bench-results/reading.md
+node bench/budgets.mjs bench-results/reading.json
+pnpm bench:compare --base <base checkout>/dist/index.mjs --head dist/index.mjs
+pnpm bench:profile --out bench-results/profile
+```
+
+On a pull request that changes `bench/`, a separate workflow also takes a reading and a profile on
+a GitHub-hosted runner. Both are advisory.
+
 ## Current numbers
 
 The numbers for this section are measured on `main` at each release and filled in when the release

@@ -422,8 +422,8 @@ describe("the API reference check", () => {
     expect(/\n {8}run: pnpm check:docs-reference\n/.test(documents)).toBe(true);
   });
 
-  it.each(["AGENTS.md", "CLAUDE.md"])("is in the gate list of %s", (file) => {
-    expect(readFileSync(join(root, file), "utf8")).toContain("pnpm check:docs-reference");
+  it("is in the gate list of AGENTS.md, where the gate is written once", () => {
+    expect(readFileSync(join(root, "AGENTS.md"), "utf8")).toContain("pnpm check:docs-reference");
   });
 });
 

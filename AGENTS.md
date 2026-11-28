@@ -19,83 +19,72 @@ pnpm test
 
 ## The gate
 
-A pull request is ready when these pass. Comments name the workflow that runs each one.
+Run these from the repository root before you push, in this order. It is what CI runs: the shared
+`verify` job first, then this repository's jobs in `ci.yml` (`examples`, `documents`, the
+determinism digests, and the oracle), then the dash, internal-reference, test-selection, and
+install workflows.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm format:check   # ci.yml
-pnpm phi-scan                                      # ci.yml
-pnpm test && pnpm test:coverage && pnpm build && pnpm attw   # ci.yml
-pnpm examples && pnpm smoke                        # ci.yml, smoke.yml
-pnpm check:install                                 # install.yml (needs the network)
-pnpm check:test-selection                          # test-selection.yml
-pnpm check:process                                 # ci.yml documents job
-pnpm check:docs-reference                          # ci.yml documents job
-pnpm check:docs-content                            # ci.yml documents job
-pnpm run determinism:digest && pnpm run check:determinism-window   # ci.yml
-pnpm run acquire:oracle && pnpm run oracle         # ci.yml (needs java and the network)
-pnpm check:no-emdash && pnpm check:no-internal-refs
-pnpm check:readme && pnpm check:claude-card && pnpm check:catalog   # ci.yml
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm phi-scan
+pnpm test
+pnpm test:coverage
+pnpm build
+pnpm attw
+pnpm smoke
+pnpm examples
+pnpm check:readme
+pnpm check:claude-card
+pnpm check:catalog
+pnpm check:process
+pnpm check:docs-reference
+pnpm check:docs-content
+pnpm run determinism:digest
+pnpm run check:determinism-window
+pnpm run acquire:oracle && pnpm run oracle   # needs java and the network
+pnpm check:no-emdash
+pnpm check:no-internal-refs
+pnpm check:test-selection                    # reads tracked files only: stage a new test first
+pnpm check:install                           # needs the network
 ```
 
-A package change adds a changeset (`pnpm changeset`). A change to the bytes a seed produces is a
-breaking change. A change to an export regenerates the API reference in `docs-content/api/` with
-`pnpm docs:reference`; every export needs a TSDoc summary.
-
-## The testing standard
-
-`quality-floor.json` holds the coverage and the mutation score CI measures, and they only rise.
-`pnpm quality:check` holds coverage to it (after `pnpm test:coverage`); with `--base origin/main`
-every changed line coverage counts must also have run, and no floor may be lowered. On a pull
-request CI's `mutation` job mutates the changed source files with `stryker.config.mjs`
-(`pnpm mutate changed --base origin/main`, then `pnpm quality:mutation --base origin/main`) and
-every mutant in the changed lines must be killed. `.github/workflows/weekly-mutation.yml` runs the
-full run (`pnpm mutate:full`) twice a week, in eight shards, and holds its score to the floor. To
-raise a floor, run `pnpm quality:raise` after a full run and open a pull request.
-
-Every property test runs through `test/support/property.ts`: 100 cases a property on a pull
-request (a sweep may name more, never fewer), and 10,000 each night
-(`.github/workflows/nightly-properties.yml`, which runs `pnpm test:property`). Each property prints
-its seed. Never call `fc.assert` directly: `test/quality-standard.test.ts` refuses it. The seed-sweep
-fuzz target keeps its own nightly run, `pnpm fuzz`. CI runs the suite on Linux and macOS, on
-Windows in the `windows` job (every step of `verify` but attw, which cannot start there yet), and
-under Bun; not yet under Deno (see `ci.yml`). A test that cannot run on a system is skipped there
-by name, with its reason beside it.
-
-CI's `scaling-gate` job runs `pnpm test:perf`, the scaling gates in
-`scripts/perf/scaling-gate.perf.ts`: they fail when a corpus generator's cost grows faster than the
-number of artifacts it builds. They run apart from `pnpm test` and never under coverage.
-
-## Benchmarks
-
-`bench/synth.bench.mjs` measures the built package on the work callers ask of it: one artifact from
-a seed, and corpora of a hundred to tens of thousands of artifacts in each format (HL7 v2, FHIR
-resources, US Core Patients and document Bundles, C-CDA, X12, NCPDP, ASTM), the synthetic patient
-identities underneath them, and the cost of a seed. Every input is a seed and a count, so every value
-is synthetic.
+CI runs these beside `verify`, in jobs of their own:
 
 ```sh
-pnpm build
-pnpm bench:reading --out bench-results/reading.json --summary bench-results/reading.md
-node bench/budgets.mjs bench-results/reading.json
-pnpm bench:compare --base <base checkout>/dist/index.mjs --head dist/index.mjs
-pnpm bench:profile --out bench-results/profile
+pnpm quality:check --base origin/main        # after test:coverage
+pnpm mutate changed --base origin/main && pnpm quality:mutation --base origin/main
+pnpm test:perf
 ```
 
-A reading reports throughput, latency p50/p95/p99, allocations, peak heap, a long run for leaks,
-and the cold import of the root entry with its gzip size. `pnpm bench:profile` adds the peak memory
-and single-call time of every size of a thousand artifacts or more, the cold import of each subpath,
-the cost of a seed, and a CPU and heap profile of the hottest paths. On a pull request CI compares
-the base build with the head at each shape's first size, and `.github/workflows/bench.yml` takes a
-reading and a profile on a hosted runner when `bench/` changes. Both are advisory.
+Only CI runs the rest: the suite under Bun, on Windows, and with the lowest and latest
+`@cosyte/deid` (`peers.yml`), the digest comparison across Node 22, 24, and 26
+(`determinism:verify` reads the three engines' reports), the shared prepublish checks, actionlint,
+CodeQL, and the pending-changeset notes check (`changeset-notes.yml`). On a pull request it also
+reads the title, body, and commit messages for dashes: check yours first with
+`pnpm check:no-emdash --stdin pr < body.md`. `docs-content/testing-and-quality.md` and
+`docs-content/performance.md` say what each check catches and how the scheduled runs work.
 
-## Data
+## Rules
 
-Synthetic data only, and that is this package's whole purpose: every identifier comes from a
-reserved range or the shipped name pool, and nothing it emits may be valid for a real person (no
-Luhn-valid NPI, no checksum-valid DEA). Never put real patient data in a test, a fixture, an
-example, an issue, or a log.
+- Synthetic data only, and that is this package's whole purpose: every identifier comes from a
+  reserved range or the shipped name pool, and nothing it emits may be valid for a real person (no
+  Luhn-valid NPI, no checksum-valid DEA). Real patient data never enters this repository: not in a
+  fixture, a test, an example, an issue, or a log. `pnpm phi-scan` runs on every commit.
+- A change to the bytes a seed produces is a breaking change. Run `pnpm run determinism:digest`
+  after any change to `src/` or to a sibling parser's version.
+- A change to anything in the npm tarball (`src/`, `README.md`, or a `package.json` field npm shows)
+  carries a patch changeset (`pnpm changeset`). A change to an export regenerates the API reference
+  in `docs-content/api/` with `pnpm docs:reference`; every export needs a TSDoc summary.
+- Every property test runs through `test/support/property.ts`, never `fc.assert` directly.
+- No em or en dashes anywhere, commit messages included.
+- Explanation of how something works belongs in `docs-content/`, not in this file or in `CLAUDE.md`.
+
+`CLAUDE.md` holds the rules that bind changes here and the failure behind each.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/cosyte/.github/blob/main/CONTRIBUTING.md).
+Contributions follow the organization's
+[contributing guide](https://github.com/cosyte/.github/blob/main/CONTRIBUTING.md).
