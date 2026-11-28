@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12
+
+### Patch Changes
+
+- 7151fab: Docs: each of the six format tutorials now ends with a "What you built" section and then a "Next" section, where the last section was "Where to go next". No code changes.
+
 ## 0.1.11
 
 ### Patch Changes
