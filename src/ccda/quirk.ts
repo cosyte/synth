@@ -85,12 +85,23 @@ export const CCDA_QUIRKS: Readonly<Record<CcdaQuirkName, QuirkDescriptor>> = Obj
 });
 
 /**
- * A quirk's intended codes as the installed `@cosyte/ccda` spells them: its 0.1 line has no
+ * A quirk's intended codes as a loaded `@cosyte/ccda` spells them: its 0.1 line has no
  * `CCDA_WARNING_CODES` and no `CCDA_` prefix on a code.
+ *
+ * @param ccda - The loaded `@cosyte/ccda`.
+ * @param descriptor - The quirk.
+ * @returns The quirk's intended codes on that line.
+ * @example
+ * ```ts
+ * intendedOnLine(ccdaPeer(), CCDA_QUIRKS["deprecated-loinc"]); // ["CCDA_DEPRECATED_LOINC"] on 0.2
+ * ```
+ * @internal
  */
-function intendedOnLine(descriptor: QuirkDescriptor): readonly string[] {
-  const peer = ccdaPeer() as Partial<Pick<typeof Ccda, "CCDA_WARNING_CODES">>;
-  return codesOnLine(descriptor.intendedWarnings, "CCDA_", peer.CCDA_WARNING_CODES !== undefined);
+export function intendedOnLine(
+  ccda: Partial<Pick<typeof Ccda, "CCDA_WARNING_CODES">>,
+  descriptor: QuirkDescriptor,
+): readonly string[] {
+  return codesOnLine(descriptor.intendedWarnings, "CCDA_", ccda.CCDA_WARNING_CODES !== undefined);
 }
 
 /** The tolerating C-CDA profile object for a quirk. */
@@ -208,7 +219,7 @@ export function generateCcdaQuirk(options: GenerateCcdaQuirkOptions): QuirkArtif
   const descriptor = resolveQuirk(CCDA_QUIRKS, "ccda", options.quirk);
   const clean = ccdaPeer().serializeCcda(generateCcda({ seed, documentType }));
   const content = injectCcdaQuirk(options.quirk, clean);
-  const intendedWarnings = intendedOnLine(descriptor);
+  const intendedWarnings = intendedOnLine(ccdaPeer(), descriptor);
   // Self-check the intended-warning contract at generation time: never emit a mislabeled fixture (a
   // transform can change bytes on the wrong template and still produce no warning, e.g. a document
   // type whose document-type root is not in DOC_TEMPLATE_ROOTS).

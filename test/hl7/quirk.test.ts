@@ -6,7 +6,7 @@
  * the synthetic-by-construction identity (it only appends a structural segment).
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
@@ -21,7 +21,7 @@ import {
   type Hl7QuirkName,
   type Hl7QuirkKind,
 } from "../../src/hl7/index.js";
-import { builtInProfiles } from "../../src/hl7/quirk.js";
+import { builtInProfiles, intendedOnLine } from "../../src/hl7/quirk.js";
 import { SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
 import { checkProperty } from "../_helpers/property.js";
 
@@ -45,6 +45,38 @@ describe("HL7 quirk registry", () => {
   });
   it("each descriptor carries a public grounding note", () => {
     for (const q of QUIRKS) expect(HL7_QUIRKS[q].grounding.length).toBeGreaterThan(20);
+  });
+});
+
+describe("intendedOnLine on either @cosyte/hl7 release line", () => {
+  const zsegment = HL7_QUIRKS["unknown-zsegment"];
+
+  it("keeps the HL7_ prefix for a 0.2 module", () => {
+    expect(intendedOnLine(hl7, zsegment)).toEqual(["HL7_UNKNOWN_SEGMENT"]);
+  });
+
+  it("takes the HL7_ prefix off for a 0.1 module, which has no HL7_WARNING_CODES", () => {
+    expect(intendedOnLine({}, zsegment)).toEqual(["UNKNOWN_SEGMENT"]);
+  });
+});
+
+describe("the HL7 quirk registry as the module loads it", () => {
+  it("names each quirk's prefixed code, profile, and disposition", async () => {
+    vi.resetModules();
+    const fresh = await import("../../src/hl7/quirk.js");
+    expect(fresh.HL7_QUIRKS["unknown-zsegment"]).toMatchObject({
+      name: "unknown-zsegment",
+      format: "hl7v2",
+      intendedWarnings: ["HL7_UNKNOWN_SEGMENT"],
+      toleratingProfile: "visage",
+      disposition: "suppressed",
+    });
+    expect(fresh.HL7_QUIRKS["unknown-escape"]).toMatchObject({
+      name: "unknown-escape",
+      format: "hl7v2",
+      intendedWarnings: ["HL7_UNKNOWN_ESCAPE_SEQUENCE"],
+      disposition: "bare",
+    });
   });
 });
 

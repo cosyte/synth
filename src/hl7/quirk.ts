@@ -99,15 +99,36 @@ export function builtInProfiles(hl7: Hl7AcrossLines): typeof Hl7.hl7Profiles {
   return hl7.hl7Profiles ?? hl7.profiles;
 }
 
-/** The tolerating HL7 profile object for a quirk (only the `unknown-zsegment` quirk has one). */
-function toleratingProfile(quirk: Hl7QuirkName): Profile | undefined {
-  return quirk === "unknown-zsegment" ? builtInProfiles(hl7Peer()).visage : undefined;
+/**
+ * The built-in profile that tolerates a quirk, with its name, or `undefined` for a quirk no built-in
+ * profile tolerates (only `unknown-zsegment` has one, `visage`).
+ */
+function toleratingProfile(
+  descriptor: QuirkDescriptor,
+): { readonly name: string; readonly profile: Profile } | undefined {
+  return descriptor.toleratingProfile === "visage"
+    ? { name: descriptor.toleratingProfile, profile: builtInProfiles(hl7Peer()).visage }
+    : undefined;
 }
 
-/** A quirk's intended codes as the installed `@cosyte/hl7` spells them (no `HL7_` on its 0.1 line). */
-function intendedOnLine(descriptor: QuirkDescriptor): readonly string[] {
-  const prefixed = (hl7Peer() as Hl7AcrossLines).HL7_WARNING_CODES !== undefined;
-  return codesOnLine(descriptor.intendedWarnings, "HL7_", prefixed);
+/**
+ * A quirk's intended codes as a loaded `@cosyte/hl7` spells them: its 0.1 line has no
+ * `HL7_WARNING_CODES` and no `HL7_` prefix on a code.
+ *
+ * @param hl7 - The loaded `@cosyte/hl7`.
+ * @param descriptor - The quirk.
+ * @returns The quirk's intended codes on that line.
+ * @example
+ * ```ts
+ * intendedOnLine(hl7Peer(), HL7_QUIRKS["unknown-zsegment"]); // ["HL7_UNKNOWN_SEGMENT"] on 0.2
+ * ```
+ * @internal
+ */
+export function intendedOnLine(
+  hl7: Partial<Pick<typeof Hl7, "HL7_WARNING_CODES">>,
+  descriptor: QuirkDescriptor,
+): readonly string[] {
+  return codesOnLine(descriptor.intendedWarnings, "HL7_", hl7.HL7_WARNING_CODES !== undefined);
 }
 
 /** Split a serialized HL7 message into non-empty segment lines (tolerating any newline convention). */
@@ -188,7 +209,7 @@ export function generateHl7Quirk(options: GenerateHl7QuirkOptions): QuirkArtifac
   const kind = resolveKind(ALL_QUIRK_KINDS, options.kind ?? "ORU^R01");
   const descriptor = resolveQuirk(HL7_QUIRKS, "hl7v2", options.quirk);
   const content = applyQuirk(options.quirk, baseMessage(kind, seed).toString());
-  const intendedWarnings = intendedOnLine(descriptor);
+  const intendedWarnings = intendedOnLine(hl7Peer(), descriptor);
   // Self-check the intended-warning contract at generation time, never emit a mislabeled fixture.
   assertIntendedWarnings(
     intendedWarnings,
@@ -225,14 +246,14 @@ export function hl7QuirkRoundTrip(artifact: QuirkArtifact): QuirkRoundTripResult
   const bare = hl7Peer()
     .parseHL7(artifact.content)
     .warnings.map((w) => String(w.code));
-  const profile = toleratingProfile(quirk);
+  const tolerating = toleratingProfile(descriptor);
   const withProfile =
-    profile !== undefined && descriptor.toleratingProfile !== undefined
+    tolerating !== undefined
       ? {
-          profileName: descriptor.toleratingProfile,
+          profileName: tolerating.name,
           disposition: descriptor.disposition,
           warnings: hl7Peer()
-            .parseHL7(artifact.content, profile)
+            .parseHL7(artifact.content, tolerating.profile)
             .warnings.map((w) => String(w.code)),
           tolerated: false,
         }

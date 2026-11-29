@@ -5,10 +5,11 @@
  * `SYNTH_UNSUPPORTED_QUIRK`, and that a quirk never disturbs the synthetic identity.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
+import * as ccda from "@cosyte/ccda";
 
 import {
   generateCcdaQuirk,
@@ -20,6 +21,7 @@ import {
   type CcdaQuirkName,
   type CcdaDocumentType,
 } from "../../src/ccda/index.js";
+import { intendedOnLine } from "../../src/ccda/quirk.js";
 import { SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
 import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
@@ -27,6 +29,46 @@ const QUIRKS = Object.keys(CCDA_QUIRKS) as CcdaQuirkName[];
 const DOC_TYPES: readonly CcdaDocumentType[] = ["ccd", "referralNote"];
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const FIXTURES = join(__dirname, "..", "fixtures", "ccda", "quirk");
+
+describe("intendedOnLine on either @cosyte/ccda release line", () => {
+  const loinc = CCDA_QUIRKS["deprecated-loinc"];
+
+  it("keeps the CCDA_ prefix for a 0.2 module", () => {
+    expect(intendedOnLine(ccda, loinc)).toEqual(["CCDA_DEPRECATED_LOINC"]);
+  });
+
+  it("takes the CCDA_ prefix off for a 0.1 module, which has no CCDA_WARNING_CODES", () => {
+    expect(intendedOnLine({}, loinc)).toEqual(["DEPRECATED_LOINC"]);
+  });
+});
+
+describe("the C-CDA quirk registry as the module loads it", () => {
+  it("names each quirk's prefixed code, profile, and disposition", async () => {
+    vi.resetModules();
+    const fresh = await import("../../src/ccda/quirk.js");
+    expect(fresh.CCDA_QUIRKS["template-extension-absent"]).toMatchObject({
+      name: "template-extension-absent",
+      format: "ccda",
+      intendedWarnings: ["CCDA_TEMPLATE_EXTENSION_ABSENT"],
+      toleratingProfile: "legacyR11",
+      disposition: "rebadged",
+    });
+    expect(fresh.CCDA_QUIRKS["deprecated-loinc"]).toMatchObject({
+      name: "deprecated-loinc",
+      format: "ccda",
+      intendedWarnings: ["CCDA_DEPRECATED_LOINC"],
+      toleratingProfile: "smartScorecard",
+      disposition: "rebadged",
+    });
+    expect(fresh.CCDA_QUIRKS["deprecated-code-system"]).toMatchObject({
+      name: "deprecated-code-system",
+      format: "ccda",
+      intendedWarnings: ["CCDA_DEPRECATED_CODE_SYSTEM"],
+      toleratingProfile: "smartScorecard",
+      disposition: "rebadged",
+    });
+  });
+});
 
 describe("C-CDA quirk registry", () => {
   it("targets the expected codes", () => {

@@ -161,7 +161,8 @@ describe("readBack on either @cosyte/fhir release line", () => {
   const text = '{"resourceType":"Patient","active":true}';
 
   it("takes the resource a 0.2 module returns as it is", () => {
-    const resource = parseResource(text);
+    // A plain object, with none of the deprecated 0.2 aliases: unwrapping it would give undefined.
+    const resource = { resourceType: "Patient" } as unknown as ReturnType<typeof parseResource>;
     const v02 = {
       FHIR_WARNING_CODES: fhir.FHIR_WARNING_CODES,
       parseResource: () => resource,
