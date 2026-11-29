@@ -99,7 +99,9 @@ import {
   copyFileSync,
   symlinkSync,
   existsSync,
+  realpathSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -115,15 +117,25 @@ import { generateCcdaQuirk } from "../../src/ccda/index.js";
 import { isItinFormatted } from "../../src/index.js";
 
 const REPO_ROOT = process.cwd();
+/**
+ * The system temp directory with every link in its path resolved. On macOS it sits under `/var`,
+ * a link to `/private/var`, and a scanner that refuses a path through a link would refuse every
+ * fixture root made under the spelling `os.tmpdir()` returns.
+ */
+const TMP = realpathSync(tmpdir());
 const SCANNER_PATH = join(REPO_ROOT, "scripts", "phi-scan.ts");
 const ALLOW_LIST_PATH = join(REPO_ROOT, "scripts", "phi-allow-list.txt");
 const OVERRIDES_PATH = join(REPO_ROOT, "phi-scan-overrides.md");
 /**
- * tsx's own command-line entry, which the `node_modules/.bin/tsx` shim starts. The test starts it
- * with this runtime directly: on Windows that shim is a `.cmd` file, which a process cannot start
- * without a shell.
+ * tsx's own command-line entry, which the `node_modules/.bin/tsx` shim starts, read from the `bin`
+ * field of tsx's `package.json` rather than spelled out. The test starts it with this runtime
+ * directly: on Windows that shim is a `.cmd` file, which a process cannot start without a shell.
  */
-const TSX_CLI = join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+const TSX_MANIFEST = createRequire(import.meta.url).resolve("tsx/package.json");
+const TSX_CLI = join(
+  dirname(TSX_MANIFEST),
+  (JSON.parse(readFileSync(TSX_MANIFEST, "utf8")) as { bin: string }).bin,
+);
 
 /**
  * WHY THE SWEEP SPAWNS `node` AND NOT `tsx`, THOUGH `pnpm phi-scan` USES `tsx`.
@@ -372,7 +384,7 @@ const SEEDED_ROOT_FILES: readonly string[] = [
  * something: the staged-mode tests below depend on that.
  */
 function makeRoot(entries: readonly string[] = []): string {
-  const root = mkdtempSync(join(tmpdir(), "phi-scan-root-"));
+  const root = mkdtempSync(join(TMP, "phi-scan-root-"));
   mkdirSync(join(root, "scripts"), { recursive: true });
   copyFileSync(ALLOW_LIST_PATH, join(root, "scripts", "phi-allow-list.txt"));
   // Driven off the constant, never a second inline copy of the same two paths: the tests
@@ -443,7 +455,7 @@ function scan(name: string, content: string): RunResult {
 }
 
 beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "phi-scan-"));
+  dir = mkdtempSync(join(TMP, "phi-scan-"));
 });
 
 afterAll(() => {
@@ -1005,7 +1017,7 @@ describe("phi-scan: all-mode reconciles what it walked against what git tracks",
       // The premise is checked, not assumed: `rmSync` can return with `.git` still on disk
       // (see `makeRoot`), and a scanner that then reads it is right to say OK.
       if (existsSync(join(root, ".git"))) throw new Error("the fixture still has a .git");
-      return runScannerIn(root, [], { GIT_CEILING_DIRECTORIES: tmpdir() });
+      return runScannerIn(root, [], { GIT_CEILING_DIRECTORIES: TMP });
     });
     expect(r.code, `stdout: ${r.stdout}`).toBe(2);
     expect(r.stderr).toMatch(/could not read `git ls-files/);
@@ -1311,7 +1323,7 @@ describe("phi-scan: a scan that observes nothing must not report OK", () => {
   });
 
   it("treats a missing allow-list as an invocation error (exit 2), not as hits (exit 1)", () => {
-    const root = mkdtempSync(join(tmpdir(), "phi-scan-bare-"));
+    const root = mkdtempSync(join(TMP, "phi-scan-bare-"));
     try {
       put(root, "src/clean.txt", "nothing here\n");
       const r = runScannerIn(root, []);
@@ -2224,7 +2236,7 @@ function realGit(): string {
  * and the first read: the window under test.
  */
 function shimDirRunning(pre: string): string {
-  const d = mkdtempSync(join(tmpdir(), "phi-scan-shim-"));
+  const d = mkdtempSync(join(TMP, "phi-scan-shim-"));
   writeFileSync(join(d, "git"), `#!/bin/sh\n${pre}\nexec '${realGit()}' "$@"\n`, { mode: 0o755 });
   return d;
 }
@@ -2342,7 +2354,7 @@ describe.skipIf(process.platform === "win32")(
         (root, shim) => {
           put(root, DECOY, "export default {};\n");
           // The ceiling stops git walking out of the temp dir into some enclosing repo.
-          return runScannerShimmed(root, shim, { GIT_CEILING_DIRECTORIES: tmpdir() });
+          return runScannerShimmed(root, shim, { GIT_CEILING_DIRECTORIES: TMP });
         },
       );
       expect(r.code, `stderr: ${r.stderr}`).toBe(2);
