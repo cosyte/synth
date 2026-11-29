@@ -11,12 +11,12 @@
 
 import type {
   X12Decimal,
-  Build837Spec,
-  Build837BillingProviderSpec,
-  Build837SubscriberSpec,
-  Build837ClaimSpec,
-  Build837ServiceLineSpec,
-  Build837EnvelopeSpec,
+  Build837Input,
+  Build837BillingProviderInput,
+  Build837SubscriberInput,
+  Build837ClaimInput,
+  Build837ServiceLineInput,
+  Build837EnvelopeInput,
   X12Interchange,
 } from "@cosyte/x12";
 
@@ -71,7 +71,7 @@ function serviceDtp(serviceDate: string): {
 function envelopeOf(
   partners: ReturnType<typeof x12TradingPartners>,
   timing: ReturnType<typeof x12EnvelopeTiming>,
-): Build837EnvelopeSpec {
+): Build837EnvelopeInput {
   return {
     senderId: partners.senderId,
     receiverId: partners.receiverId,
@@ -88,9 +88,9 @@ function envelopeOf(
 function professionalLine(
   rng: Rng,
   serviceDate: string,
-): { line: Build837ServiceLineSpec; charge: X12Decimal } {
+): { line: Build837ServiceLineInput; charge: X12Decimal } {
   const charge = dec(`${String(rng.int(75, 400))}.00`);
-  const line: Build837ServiceLineSpec = {
+  const line: Build837ServiceLineInput = {
     variant: "P",
     procedureQualifier: "HC",
     procedureCode: rng.pick(PROFESSIONAL_PROCEDURES).code,
@@ -109,9 +109,9 @@ function professionalLine(
 function institutionalLine(
   rng: Rng,
   serviceDate: string,
-): { line: Build837ServiceLineSpec; charge: X12Decimal } {
+): { line: Build837ServiceLineInput; charge: X12Decimal } {
   const charge = dec(`${String(rng.int(500, 5000))}.00`);
-  const line: Build837ServiceLineSpec = {
+  const line: Build837ServiceLineInput = {
     variant: "I",
     revenueCode: rng.pick(REVENUE_CODES).code,
     procedureQualifier: "HC",
@@ -128,9 +128,9 @@ function institutionalLine(
 function dentalLine(
   rng: Rng,
   serviceDate: string,
-): { line: Build837ServiceLineSpec; charge: X12Decimal } {
+): { line: Build837ServiceLineInput; charge: X12Decimal } {
   const charge = dec(`${String(rng.int(80, 900))}.00`);
-  const line: Build837ServiceLineSpec = {
+  const line: Build837ServiceLineInput = {
     variant: "D",
     procedureQualifier: "AD",
     procedureCode: rng.pick(DENTAL_PROCEDURES).code,
@@ -146,7 +146,7 @@ function dentalLine(
 }
 
 /** Build one claim of the given variant with 1 to 2 service lines; `totalCharge` = Σ line charges. */
-function claimOf(rng: Rng, variant: Claim837Variant, serviceDate: string): Build837ClaimSpec {
+function claimOf(rng: Rng, variant: Claim837Variant, serviceDate: string): Build837ClaimInput {
   const lineCount = rng.int(1, 2);
   const built = Array.from({ length: lineCount }, () => {
     if (variant === "P") return professionalLine(rng, serviceDate);
@@ -176,7 +176,7 @@ function claimOf(rng: Rng, variant: Claim837Variant, serviceDate: string): Build
 }
 
 /** Assemble the full nested 837 spec (billing provider → subscriber → claim) from synthetic identity. */
-function specOf(rng: Rng, variant: Claim837Variant): Build837Spec {
+function specOf(rng: Rng, variant: Claim837Variant): Build837Input {
   const partners = x12TradingPartners(rng);
   const timing = x12EnvelopeTiming(rng);
   const envelope = envelopeOf(partners, timing);
@@ -187,7 +187,7 @@ function specOf(rng: Rng, variant: Claim837Variant): Build837Spec {
 
   const claim = claimOf(rng, variant, timing.serviceDate);
 
-  const subscriber: Build837SubscriberSpec = {
+  const subscriber: Build837SubscriberInput = {
     info: {
       payerResponsibilityCode: "P",
       individualRelationshipCode: "18", // self
@@ -233,7 +233,7 @@ function specOf(rng: Rng, variant: Claim837Variant): Build837Spec {
     ],
   };
 
-  const billingProvider: Build837BillingProviderSpec = {
+  const billingProvider: Build837BillingProviderInput = {
     provider: {
       entityIdentifierCode: "85",
       entityTypeQualifier: "2",

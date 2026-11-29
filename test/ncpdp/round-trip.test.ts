@@ -56,11 +56,11 @@ describe("committed NCPDP fixtures", () => {
       if (name.endsWith(".xml")) {
         const msg = parseScript(content);
         expect(msg.warnings.map((w) => String(w.code))).toEqual([]);
-        expect(serializeScript(msg)).toBe(content);
+        expect(serializeScript(msg, { normalize: true })).toBe(content);
       } else {
         const tx = parseTelecom(content);
         expect(tx.warnings.map((w) => String(w.code))).toEqual([]);
-        expect(serializeTelecom(tx)).toBe(content);
+        expect(serializeTelecom(tx, { normalize: true })).toBe(content);
       }
       expect(regenerate(name)).toBe(content);
     });

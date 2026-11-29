@@ -11,9 +11,9 @@
  */
 
 import type {
-  Build835Spec,
-  Build835ClaimSpec,
-  Build835ServiceLineSpec,
+  Build835Input,
+  Build835ClaimInput,
+  Build835ServiceLineInput,
   X12Interchange,
 } from "@cosyte/x12";
 
@@ -66,7 +66,7 @@ export function generate835(options: Generate835Options): X12Interchange {
   const paymentN = chargeN - patientRespN;
   const casReason = rng.pick(["1", "2", "3"] as const); // deductible / coinsurance / copay
 
-  const line: Build835ServiceLineSpec = {
+  const line: Build835ServiceLineInput = {
     productServiceIdQualifier: "HC",
     productServiceId: rng.pick(PROFESSIONAL_PROCEDURES).code,
     ...(rng.bool(0.4) ? { modifiers: [rng.pick(PROCEDURE_MODIFIERS)] } : {}),
@@ -78,7 +78,7 @@ export function generate835(options: Generate835Options): X12Interchange {
     amounts: [{ qualifier: "B6", amount: dec(money(paymentN)) }],
   };
 
-  const claim: Build835ClaimSpec = {
+  const claim: Build835ClaimInput = {
     patientControlNumber: `PTACCT${rng.digits(6)}`,
     claimStatusCode: "1", // processed as primary
     totalChargeAmount: dec(money(chargeN)),
@@ -106,7 +106,7 @@ export function generate835(options: Generate835Options): X12Interchange {
     serviceLines: [line],
   };
 
-  const spec: Build835Spec = {
+  const spec: Build835Input = {
     envelope: {
       senderId: partners.senderId,
       receiverId: partners.receiverId,
