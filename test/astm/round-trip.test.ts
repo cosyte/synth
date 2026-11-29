@@ -42,7 +42,7 @@ describe("committed ASTM record fixtures", () => {
       const content = readFileSync(join(FIXTURE_DIR, name), "latin1");
       const msg = parseAstmRecords(content);
       expect(msg.warnings.map((w) => String(w.code))).toEqual([]);
-      expect(serializeAstmRecords(msg)).toBe(content);
+      expect(serializeAstmRecords(msg, { normalize: true })).toBe(content);
       const seed = Number(/seed(\d+)/.exec(name)?.[1]);
       const regenerated = name.startsWith("order")
         ? generateAstmOrder({ seed })
@@ -65,7 +65,7 @@ describe("committed ASTM framed fixture", () => {
       const { message, frameWarnings } = parseFramedAstm(bytes);
       expect(frameWarnings.map((w) => String(w.code))).toEqual([]);
       expect(message.warnings.map((w) => String(w.code))).toEqual([]);
-      expect([...serializeFramedAstm(message)]).toEqual([...bytes]);
+      expect([...serializeFramedAstm(message, { normalize: true })]).toEqual([...bytes]);
       const seed = Number(/seed(\d+)/.exec(name)?.[1]);
       expect([...generateAstmResultFramed({ seed })]).toEqual([...bytes]);
     });

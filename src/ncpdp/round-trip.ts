@@ -20,7 +20,7 @@ export interface RoundTripResult {
   readonly content: string;
   /** The warning codes the parser emitted on re-parse. Empty ⇒ spec-clean. */
   readonly warnings: readonly string[];
-  /** Whether re-serializing the re-parsed message is byte-identical to `content`. */
+  /** Whether re-serializing the re-parsed message in canonical form is byte-identical to `content`. */
   readonly byteStable: boolean;
   /** `true` iff the artifact is spec-clean: zero warnings **and** byte-stable. */
   readonly specClean: boolean;
@@ -41,7 +41,8 @@ export interface RoundTripResult {
 export function scriptRoundTrip(xml: string): RoundTripResult {
   const message = ncpdpScriptPeer().parseScript(xml);
   const warnings = message.warnings.map((w) => String(w.code));
-  const byteStable = ncpdpScriptPeer().serializeScript(message) === xml;
+  // `@cosyte/ncpdp` 0.1 takes no options and always writes the canonical form.
+  const byteStable = ncpdpScriptPeer().serializeScript(message, { normalize: true }) === xml;
   return { content: xml, warnings, byteStable, specClean: warnings.length === 0 && byteStable };
 }
 
@@ -60,7 +61,8 @@ export function scriptRoundTrip(xml: string): RoundTripResult {
 export function telecomRoundTrip(wire: string): RoundTripResult {
   const transaction = ncpdpTelecomPeer().parseTelecom(wire);
   const warnings = transaction.warnings.map((w) => String(w.code));
-  const byteStable = ncpdpTelecomPeer().serializeTelecom(transaction) === wire;
+  // `@cosyte/ncpdp` 0.1 takes no options and always writes the canonical form.
+  const byteStable = ncpdpTelecomPeer().serializeTelecom(transaction, { normalize: true }) === wire;
   return { content: wire, warnings, byteStable, specClean: warnings.length === 0 && byteStable };
 }
 

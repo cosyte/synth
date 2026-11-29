@@ -283,7 +283,7 @@ The verdict of one round-trip through `@cosyte/ncpdp`.
 
 > `readonly` **byteStable**: `boolean`
 
-Whether re-serializing the re-parsed message is byte-identical to `content`.
+Whether re-serializing the re-parsed message in canonical form is byte-identical to `content`.
 
 ##### content
 

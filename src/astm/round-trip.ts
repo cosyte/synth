@@ -13,6 +13,8 @@
  * @module
  */
 
+import type * as Astm from "@cosyte/astm";
+
 import { astmPeer } from "../peers.js";
 import { UNCHECKED, type CheckedArtifact } from "../corpus.js";
 
@@ -22,7 +24,7 @@ export interface AstmRoundTripResult {
   readonly content: string;
   /** The warning codes the parser emitted on re-parse (record + frame layers). Empty ⇒ spec-clean. */
   readonly warnings: readonly string[];
-  /** Whether re-serializing the re-parsed message is byte-identical to the input. */
+  /** Whether re-serializing the re-parsed message in canonical form is byte-identical to the input. */
   readonly byteStable: boolean;
   /** `true` iff the artifact is spec-clean: zero warnings **and** byte-stable. */
   readonly specClean: boolean;
@@ -43,7 +45,7 @@ export interface AstmRoundTripResult {
 export function astmRoundTrip(raw: string): AstmRoundTripResult {
   const message = astmPeer().parseAstmRecords(raw);
   const warnings = message.warnings.map((w) => String(w.code));
-  const byteStable = astmPeer().serializeAstmRecords(message) === raw;
+  const byteStable = canonicalRecords(astmPeer(), message) === raw;
   return { content: raw, warnings, byteStable, specClean: warnings.length === 0 && byteStable };
 }
 
@@ -67,10 +69,36 @@ export function astmFramedRoundTrip(bytes: Uint8Array): AstmRoundTripResult {
     ...frameWarnings.map((w) => String(w.code)),
     ...message.warnings.map((w) => String(w.code)),
   ];
-  const reframed = astmPeer().serializeFramedAstm(message);
+  // 0.1 reads this argument as frame options and ignores `normalize`; its emit is canonical anyway.
+  const reframed = astmPeer().serializeFramedAstm(message, { normalize: true });
   const byteStable = bytesEqual(reframed, bytes);
   const content = latin1(bytes);
   return { content, warnings, byteStable, specClean: warnings.length === 0 && byteStable };
+}
+
+/**
+ * Write a parsed message's record stream in canonical form on either `@cosyte/astm` release line.
+ * From 0.2 the default emit gives back the text as read, and `{ normalize: true }` asks for the
+ * canonical form. On 0.1 the default emit is already canonical, and a second argument is read as a
+ * delimiter set, so passing the options object there would be refused. 0.2 is told apart by its
+ * `ASTM_FATAL_CODES` export, which 0.1 does not have.
+ *
+ * @param astm - The loaded `@cosyte/astm` module.
+ * @param message - The parsed message.
+ * @returns The canonical record stream.
+ * @example
+ * ```ts
+ * canonicalRecords(astmPeer(), astmPeer().parseAstmRecords(generateAstmResult({ seed: 1 })));
+ * ```
+ * @internal
+ */
+export function canonicalRecords(
+  astm: Pick<typeof Astm, "serializeAstmRecords">,
+  message: Astm.AstmMessage,
+): string {
+  return "ASTM_FATAL_CODES" in astm
+    ? astm.serializeAstmRecords(message, { normalize: true })
+    : astm.serializeAstmRecords(message);
 }
 
 /** Byte-for-byte equality of two frame streams. */

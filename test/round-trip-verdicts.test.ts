@@ -6,7 +6,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { composeAstmFrames } from "@cosyte/astm";
+import * as astm from "@cosyte/astm";
+import { composeAstmFrames, parseAstmRecords } from "@cosyte/astm";
 import { parseResource } from "@cosyte/fhir";
 import { parseX12 } from "@cosyte/x12";
 
@@ -16,6 +17,7 @@ import {
   generateAstmResult,
   generateAstmResultFramed,
 } from "../src/astm/index.js";
+import { canonicalRecords } from "../src/astm/round-trip.js";
 import { roundTrip as fhirRoundTrip } from "../src/fhir/index.js";
 import {
   scriptRoundTrip,
@@ -41,6 +43,47 @@ describe("astmRoundTrip on an off-spec record stream", () => {
     expect(rt.warnings).toEqual(["ASTM_RECORD_UNKNOWN_TYPE"]);
     expect(rt.byteStable).toBe(true);
     expect(rt.specClean).toBe(false);
+  });
+
+  it("a stream in a nonstandard delimiter set does not re-serialize to the same text", () => {
+    const raw = generateAstmResult({ seed: 1 }).replace(/\|/g, "*");
+    const rt = astmRoundTrip(raw);
+    expect(rt.warnings).toEqual(["ASTM_NONSTANDARD_DELIMITERS"]);
+    expect(rt.byteStable).toBe(false);
+    expect(rt.specClean).toBe(false);
+  });
+});
+
+describe("canonicalRecords on either @cosyte/astm release line", () => {
+  const message = parseAstmRecords(generateAstmResult({ seed: 1 }).replace(/\|/g, "*"));
+
+  it("asks a 0.2 module for the canonical form with { normalize: true }", () => {
+    const calls: unknown[][] = [];
+    const v02 = {
+      ASTM_FATAL_CODES: astm.ASTM_FATAL_CODES,
+      serializeAstmRecords: (...args: unknown[]): string => {
+        calls.push(args.slice(1));
+        return "canonical";
+      },
+    } as unknown as Pick<typeof astm, "serializeAstmRecords">;
+    expect(canonicalRecords(v02, message)).toBe("canonical");
+    expect(calls).toEqual([[{ normalize: true }]]);
+  });
+
+  it("passes a 0.1 module no second argument, which it would read as delimiters", () => {
+    const calls: unknown[][] = [];
+    const v01 = {
+      serializeAstmRecords: (...args: unknown[]): string => {
+        calls.push(args.slice(1));
+        return "canonical";
+      },
+    } as unknown as Pick<typeof astm, "serializeAstmRecords">;
+    expect(canonicalRecords(v01, message)).toBe("canonical");
+    expect(calls).toEqual([[]]);
+  });
+
+  it("writes the canonical delimiter set with the installed module", () => {
+    expect(canonicalRecords(astm, message).startsWith("H|\\^&")).toBe(true);
   });
 });
 
@@ -85,6 +128,18 @@ describe("astmFramedRoundTrip on an off-spec framed stream", () => {
     expect(rt.specClean).toBe(false);
   });
 
+  it("frames in a nonstandard delimiter set do not re-frame to the same bytes", () => {
+    const lines = generateAstmResult({ seed: 1 })
+      .replace(/\|/g, "*")
+      .split("\r")
+      .filter((line) => line.length > 0)
+      .map((line) => `${line}\r`);
+    const rt = astmFramedRoundTrip(composeAstmFrames(lines));
+    expect(rt.warnings).toEqual(["ASTM_NONSTANDARD_DELIMITERS"]);
+    expect(rt.byteStable).toBe(false);
+    expect(rt.specClean).toBe(false);
+  });
+
   it("trailing bytes after the last frame make the stream not byte-stable", () => {
     const clean = generateAstmResultFramed({ seed: 1 });
     const bytes = new Uint8Array(clean.length + 2);
@@ -120,6 +175,24 @@ describe("NCPDP round trips on off-spec wire text", () => {
     const rt = scriptRoundTrip(xml);
     expect(rt.content).toBe(xml);
     expect(rt.warnings).toEqual(["NCPDP_SCRIPT_VERSION_ABSENT"]);
+    expect(rt.specClean).toBe(false);
+  });
+
+  it("scriptRoundTrip finds a single-quoted attribute clean but not byte-stable", () => {
+    const clean = generateNewRx({ seed: 1 });
+    const xml = clean.replace(' version="2017071"', " version='2017071'");
+    expect(xml).not.toBe(clean);
+    const rt = scriptRoundTrip(xml);
+    expect(rt.warnings).toEqual([]);
+    expect(rt.byteStable).toBe(false);
+    expect(rt.specClean).toBe(false);
+  });
+
+  it("telecomRoundTrip finds a trailing field separator clean but not byte-stable", () => {
+    const wire = `${generateB1({ seed: 1 })}\u001c`;
+    const rt = telecomRoundTrip(wire);
+    expect(rt.warnings).toEqual([]);
+    expect(rt.byteStable).toBe(false);
     expect(rt.specClean).toBe(false);
   });
 

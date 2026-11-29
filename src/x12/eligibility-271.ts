@@ -13,7 +13,7 @@
  * @module
  */
 
-import type { Build271Spec, X12Interchange } from "@cosyte/x12";
+import type { Build271Input, X12Interchange } from "@cosyte/x12";
 
 import { createRng } from "../rng/rng.js";
 
@@ -63,7 +63,7 @@ export function generate271(options: Generate271Options): X12Interchange {
     { code: rng.pick(SERVICE_TYPE_CODES) },
   ];
 
-  const spec: Build271Spec = {
+  const spec: Build271Input = {
     envelope: {
       senderId: partners.senderId,
       receiverId: partners.receiverId,

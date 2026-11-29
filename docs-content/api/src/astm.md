@@ -240,7 +240,7 @@ The verdict of one round-trip through `@cosyte/astm`.
 
 > `readonly` **byteStable**: `boolean`
 
-Whether re-serializing the re-parsed message is byte-identical to the input.
+Whether re-serializing the re-parsed message in canonical form is byte-identical to the input.
 
 ##### content
 
