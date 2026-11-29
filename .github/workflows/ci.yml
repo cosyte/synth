@@ -28,8 +28,8 @@ jobs:
   #
   # THE TWO HALVES ARE NOT THE SAME SCOPE, AND THIS ONE IS THE WIDER OF THEM. The pre-commit hook is
   # the --staged half and still narrows to those three roots, so a repo-root file carrying PHI, this
-  # workflow included, is caught HERE and not at commit time. Read the header of scripts/phi-scan.ts
-  # for why the widening is all-mode only.
+  # workflow included, is caught HERE and not at commit time. The header of scripts/phi-scan.ts
+  # states both scopes.
   # The scanner is a floor, not the whole gate: the property suites are the real proof (see the
   # header of scripts/phi-scan.ts).
   #
