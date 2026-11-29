@@ -14,15 +14,17 @@
 #   EMAILDOMAIN <domain>  reserved / test email domain that is allowed to appear
 #   EMAIL <address>       one exact address, allowed wherever it appears
 #
-# WHICH TAGS THE SCANNER ACTUALLY CONSUMES. NAME feeds every structured name
-# detector (HL7 PID-5, FHIR HumanName, C-CDA recordTarget, X12 NM1/PER, NCPDP
-# SCRIPT + Telecom, ASTM P-6). EMAILDOMAIN and EMAIL feed the email floor. DOB and
-# ID are loaded but consumed by nothing: no arm value-gates a DOB (a seeded
-# synthetic DOB is indistinguishable from a real one, and there is no reserved DOB
-# range), and the id arms check a SHAPE, SSA never-issued range, synthetic
+# WHICH TAGS THE SCAN ACTUALLY CONSUMES. NAME feeds every structured name
+# detector (HL7 PID-5, FHIR HumanName, C-CDA given/family, X12 NM1/PER, NCPDP
+# SCRIPT + Telecom, ASTM P-6). EMAILDOMAIN and EMAIL feed the email floor. ID feeds
+# the dashed SSN floor, and only for a value in a space the SSA never issues (area
+# 000, 666, or 900 to 999): a dashed SSN in an issuable area is a hit whether or not
+# an ID line names it. DOB is loaded but consumed by nothing: no arm value-gates a
+# DOB (a seeded synthetic DOB is indistinguishable from a real one, and there is no
+# reserved DOB range). The id arms check a SHAPE, SSA never-issued range, synthetic
 # assigning authority, a failing NPI Luhn or DEA checksum, rather than a declared
 # literal, because a generator mints ids per seed and a literal list would never
-# keep up. Both tags are kept so a future rule has a declared source to read.
+# keep up.
 #
 # To add a new synthetic fixture: reuse the tokens below, or append new ones here
 # and commit. Adding a token is a reviewed, intentional act, never silent.
@@ -71,16 +73,17 @@ EMAIL cgp@lists.HL7.org
 #
 # ▶ AND SAY WHAT IT COSTS, BECAUSE A REVIEWER CAUGHT THE FIRST VERSION OF THIS ENTRY
 # CLAIMING IT COST NOTHING. AN ALLOW-LIST ENTRY IS GLOBAL AND ROUTE-BLIND. It is read
-# once and consumed inside `scanTarget`, so this line clears that one literal address in
+# once and consumed wherever a file is scanned, so this line clears that one literal address in
 # EVERY mode, `--staged` and `--allow-fixture`-free `paths` mode included, not just in
 # the all-mode sweep that newly opened `package.json`. A file under `src/` carrying
 # `hello@cosyte.com` reds on the base of this change and does not red now. That is a real
 # subtraction on the commit-blocking route, it is one literal value rather than a rule,
 # and it is written here rather than left for the next reader to discover.
 #
-# IT IS ACCEPTED, NOT OVERLOOKED, AND THE ALTERNATIVES ARE WORSE. There is no
-# path-scoped value declaration in this scanner, and inventing one would put a second
-# moving part inside a PHI detector to spare one organizational address. The other
+# IT IS ACCEPTED, NOT OVERLOOKED, AND THE ALTERNATIVES ARE WORSE. A path-scoped
+# `EMAIL <path> <address>` line clears nothing here: the floor plug-in in
+# `scripts/phi-scan.ts` reports what such a line would clear, so an address is cleared
+# only by an exact EMAIL line or its domain's EMAILDOMAIN line, as before. The other
 # mechanism, `--allow-fixture package.json` plus an override-log entry, is not reachable
 # at all here: CI runs a bare `pnpm phi-scan` and the pre-commit hook runs
 # `pnpm phi-scan --staged`, neither of which passes the flag, so the hit would simply
@@ -185,5 +188,36 @@ NAME PROVIDER
 # --- Synthetic dates of birth (example: normalize to your detector's format) ---
 # DOB 19800115
 
-# --- Synthetic ids: SSN / MRN / member-id shapes (example) ---
-# ID MRN12345
+# --- Synthetic ids: SSN / MRN / member-id shapes ---
+#
+# The dashed SSNs the source and the tests spell out, each in a space the SSA never
+# issues (area 000, 666, or 900 to 999): the never-issued and reserved blocks the
+# generator draws from, the fixed 987-00-432x and 987-65-432x display blocks, and the
+# ITIN and area boundary values the property and unit suites pin. An ID line clears a
+# never-issued value only; a dashed SSN in an issuable area is a hit whatever this file
+# says. Regenerate the list with
+#   git ls-files | grep -vi '\.md$' | xargs grep -ohP '\b\d{3}-\d{2}-\d{4}\b' | sort -u
+ID 000-12-3456
+ID 000-70-1234
+ID 666-12-3456
+ID 666-70-1234
+ID 900-12-3456
+ID 900-70-1234
+ID 912-49-3456
+ID 912-50-3456
+ID 912-65-3456
+ID 912-66-1234
+ID 912-66-3456
+ID 912-70-1234
+ID 912-70-3456
+ID 912-88-3456
+ID 912-89-3456
+ID 912-90-3456
+ID 912-92-3456
+ID 912-93-3456
+ID 912-94-3456
+ID 912-99-3456
+ID 987-00-4320
+ID 987-00-4329
+ID 987-65-4320
+ID 987-65-4329
