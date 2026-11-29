@@ -101,6 +101,7 @@ import {
   existsSync,
   realpathSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -126,11 +127,15 @@ const SCANNER_PATH = join(REPO_ROOT, "scripts", "phi-scan.ts");
 const ALLOW_LIST_PATH = join(REPO_ROOT, "scripts", "phi-allow-list.txt");
 const OVERRIDES_PATH = join(REPO_ROOT, "phi-scan-overrides.md");
 /**
- * tsx's own command-line entry, which the `node_modules/.bin/tsx` shim starts. The test starts it
- * with this runtime directly: on Windows that shim is a `.cmd` file, which a process cannot start
- * without a shell.
+ * tsx's own command-line entry, which the `node_modules/.bin/tsx` shim starts, read from the `bin`
+ * field of tsx's `package.json` rather than spelled out. The test starts it with this runtime
+ * directly: on Windows that shim is a `.cmd` file, which a process cannot start without a shell.
  */
-const TSX_CLI = join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+const TSX_MANIFEST = createRequire(import.meta.url).resolve("tsx/package.json");
+const TSX_CLI = join(
+  dirname(TSX_MANIFEST),
+  (JSON.parse(readFileSync(TSX_MANIFEST, "utf8")) as { bin: string }).bin,
+);
 
 /**
  * WHY THE SWEEP SPAWNS `node` AND NOT `tsx`, THOUGH `pnpm phi-scan` USES `tsx`.
