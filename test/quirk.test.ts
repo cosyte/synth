@@ -19,6 +19,7 @@ import {
   SYNTH_FATAL_MESSAGES,
   type QuirkDescriptor,
 } from "../src/index.js";
+import { codesOnLine } from "../src/quirk.js";
 
 const REGISTRY: Readonly<Record<string, QuirkDescriptor>> = Object.freeze({
   "demo-quirk": Object.freeze({
@@ -84,9 +85,26 @@ describe("profileTolerated: suppressed vs rebadged vs bare", () => {
     expect(profileTolerated("rebadged", ["X"], ["X", PROFILE_QUIRK_APPLIED])).toBe(false);
     expect(profileTolerated("rebadged", ["X"], [])).toBe(false);
   });
+  it("rebadged ⇒ takes the C-CDA 0.2 spelling of the re-badge code as well", () => {
+    expect(profileTolerated("rebadged", ["X"], ["CCDA_PROFILE_QUIRK_APPLIED"])).toBe(true);
+    expect(profileTolerated("rebadged", ["X"], ["X", "CCDA_PROFILE_QUIRK_APPLIED"])).toBe(false);
+    expect(profileTolerated("rebadged", ["X"], ["OTHER_PROFILE_QUIRK_APPLIED"])).toBe(false);
+  });
   it("bare ⇒ never tolerated by a built-in", () => {
     expect(profileTolerated("bare", ["X"], [])).toBe(false);
     expect(profileTolerated("bare", ["X"], [PROFILE_QUIRK_APPLIED])).toBe(false);
+  });
+});
+
+describe("codesOnLine: a registry code as the installed parser line spells it", () => {
+  it("keeps the prefixed codes on a line that prefixes them", () => {
+    const codes = Object.freeze(["HL7_UNKNOWN_SEGMENT"]);
+    expect(codesOnLine(codes, "HL7_", true)).toBe(codes);
+  });
+  it("takes the prefix off each code on a line that does not, and freezes the copy", () => {
+    const onLine = codesOnLine(["CCDA_DEPRECATED_LOINC", "OTHER"], "CCDA_", false);
+    expect(onLine).toEqual(["DEPRECATED_LOINC", "OTHER"]);
+    expect(Object.isFrozen(onLine)).toBe(true);
   });
 });
 

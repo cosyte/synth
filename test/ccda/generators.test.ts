@@ -76,7 +76,7 @@ describe("C-CDA generator read-back", () => {
 describe("C-CDA round-trip harness surfaces parser warnings faithfully", () => {
   it("a document with an explicit-unknown smoking status round-trips to exactly that warning", () => {
     // Build a document whose Social History carries an *omitted* smoking-status value: the parser
-    // reads it back as an explicit unknown and flags `SMOKING_STATUS_UNKNOWN`. The synth roundTrip
+    // reads it back as an explicit unknown and flags `CCDA_SMOKING_STATUS_UNKNOWN`. The synth roundTrip
     // harness must report that warning (proving it does not launder a real parser warning to green).
     const doc = buildCcda({
       effectiveTime: "20240101",
@@ -84,7 +84,7 @@ describe("C-CDA round-trip harness surfaces parser warnings faithfully", () => {
       smokingStatus: [{}],
     });
     const rt = roundTrip(doc);
-    expect(rt.warnings).toContain("SMOKING_STATUS_UNKNOWN");
+    expect(rt.warnings).toContain("CCDA_SMOKING_STATUS_UNKNOWN");
     expect(rt.specClean).toBe(false);
     // Byte-stability is independent of warnings, a warned document still re-serializes identically.
     expect(rt.byteStable).toBe(true);

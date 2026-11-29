@@ -54,11 +54,11 @@ describe("a corpus with verify off", () => {
 describe("a corpus with verify on records what the parser finds reading an artifact back", () => {
   it("for every format, given an artifact the parser warns on", () => {
     const hl7Quirk = generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" }).content;
-    expect(hl7CorpusArtifact(parseHL7(hl7Quirk), true).warnings).toContain("UNKNOWN_SEGMENT");
+    expect(hl7CorpusArtifact(parseHL7(hl7Quirk), true).warnings).toContain("HL7_UNKNOWN_SEGMENT");
 
     const ccdaQuirk = generateCcdaQuirk({ seed: 1, quirk: "template-extension-absent" }).content;
     expect(ccdaCorpusArtifact(parseCcda(ccdaQuirk), true).warnings).toContain(
-      "TEMPLATE_EXTENSION_ABSENT",
+      "CCDA_TEMPLATE_EXTENSION_ABSENT",
     );
 
     const astmQuirk = generateAstmQuirk({ seed: 1, quirk: "unknown-escape" }).content;
@@ -69,8 +69,8 @@ describe("a corpus with verify on records what the parser finds reading an artif
       "X12_GROUP_COUNT_MISMATCH",
     );
 
-    const { resource } = parseResource('{"resourceType":"Patient","gender":"bogus"}');
-    expect(fhirCorpusArtifact(resource, true).warnings).toContain("CODE_INVALID");
+    const resource = parseResource('{"resourceType":"Patient","gender":"bogus"}');
+    expect(fhirCorpusArtifact(resource, true).warnings).toContain("FHIR_CODE_INVALID");
 
     const script = generateNewRx({ seed: 1 }).replaceAll("2017071", "1999999");
     expect(scriptCorpusArtifact(script, true).warnings).toContain(

@@ -150,10 +150,10 @@ describe("a caller-built quirk artifact", () => {
     };
     expect(artifact.content).not.toBe(generated.content);
     const rt = hl7QuirkRoundTrip(artifact);
-    expect(rt.warnings).toEqual(["UNKNOWN_SEGMENT"]);
+    expect(rt.warnings).toEqual(["HL7_UNKNOWN_SEGMENT"]);
     expect(rt.intendedWarningHeld).toBe(true);
     expect(rt.withProfile?.profileName).toBe("visage");
-    expect(rt.withProfile?.warnings).toEqual(["UNKNOWN_SEGMENT"]);
+    expect(rt.withProfile?.warnings).toEqual(["HL7_UNKNOWN_SEGMENT"]);
     expect(rt.withProfile?.tolerated).toBe(false);
   });
 

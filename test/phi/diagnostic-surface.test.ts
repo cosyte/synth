@@ -644,7 +644,7 @@ export const SLOTS: readonly DiagnosticSlot<Probe>[] = [
         identifiers: quirkRoundTripIdentifiers(result),
       };
     },
-    expectCode: "UNKNOWN_SEGMENT",
+    expectCode: "HL7_UNKNOWN_SEGMENT",
   },
   {
     name: "ccdaQuirkRoundTrip(artifact.content)",
@@ -661,7 +661,7 @@ export const SLOTS: readonly DiagnosticSlot<Probe>[] = [
         identifiers: quirkRoundTripIdentifiers(result),
       };
     },
-    expectCode: "DEPRECATED_LOINC",
+    expectCode: "CCDA_DEPRECATED_LOINC",
   },
   {
     name: "astmQuirkRoundTrip(artifact.content)",

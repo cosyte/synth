@@ -413,7 +413,7 @@ The seeded message control id (MSH-10).
 
 > `readonly` **message**: `Hl7Message`
 
-The `Hl7Message` with a complete MSH: chain `.addSegment(...)` to append the payload.
+The `Hl7Message` with a complete MSH: chain `.withSegment(...)` to append the payload.
 
 ##### timestamp
 
@@ -704,12 +704,12 @@ The synthetic animal to render.
 
 readonly (`string` \| `RawField`)[]
 
-The `PID` field list for `Hl7Message.addSegment("PID", …)`.
+The `PID` field list for `Hl7Message.withSegment("PID", …)`.
 
 #### Example
 
 ```ts
-// msg.addSegment("PID", animalPidSegment(animalIdentity(createRng(1), "20250101")));
+// msg.withSegment("PID", animalPidSegment(animalIdentity(createRng(1), "20250101")));
 ```
 
 ***
@@ -930,7 +930,7 @@ SynthError `SYNTH_UNSUPPORTED_QUIRK` if `quirk` is not a supported HL7 quirk.
 ```ts
 import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
 const artifact = generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" });
-hl7QuirkRoundTrip(artifact).intendedWarningHeld; // true, exactly UNKNOWN_SEGMENT
+hl7QuirkRoundTrip(artifact).intendedWarningHeld; // true, exactly HL7_UNKNOWN_SEGMENT
 ```
 
 ***
@@ -1238,7 +1238,7 @@ The [QuirkRoundTripResult](../src.md#quirkroundtripresult).
 ```ts
 import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
 const rt = hl7QuirkRoundTrip(generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" }));
-rt.withProfile?.tolerated; // true, the `visage` profile suppresses UNKNOWN_SEGMENT
+rt.withProfile?.tolerated; // true, the `visage` profile suppresses HL7_UNKNOWN_SEGMENT
 ```
 
 ***
@@ -1275,7 +1275,7 @@ The [MessageScaffold](#messagescaffold).
 
 ```ts
 import { createRng } from "@cosyte/synth";
-// mshScaffold(createRng(1), "ORU^R01").message.addSegment("PID", […]);
+// mshScaffold(createRng(1), "ORU^R01").message.withSegment("PID", […]);
 ```
 
 ***
@@ -1299,12 +1299,12 @@ The synthetic animal whose owner to render.
 
 readonly (`string` \| `RawField`)[]
 
-The `NK1` field list for `Hl7Message.addSegment("NK1", …)`.
+The `NK1` field list for `Hl7Message.withSegment("NK1", …)`.
 
 #### Example
 
 ```ts
-// msg.addSegment("NK1", ownerNk1Segment(animalIdentity(createRng(1), "20250101")));
+// msg.withSegment("NK1", ownerNk1Segment(animalIdentity(createRng(1), "20250101")));
 ```
 
 ***
@@ -1344,7 +1344,7 @@ import { createRng } from "@cosyte/synth";
 
 > **pidSegment**(`id`): readonly (`string` \| `RawField`)[]
 
-Lay out a fully-populated `PID` segment from a [PatientIdentity](#patientidentity) as `addSegment` fields: the
+Lay out a fully-populated `PID` segment from a [PatientIdentity](#patientidentity) as `withSegment` fields: the
 PHI-dense segment shared by every family. Components go through [componentsField](#componentsfield) so the parser
 lays out the `^` separators (building *through* the parser).
 
@@ -1360,12 +1360,12 @@ The synthetic identity to render.
 
 readonly (`string` \| `RawField`)[]
 
-The `PID` field list for `Hl7Message.addSegment("PID", …)`.
+The `PID` field list for `Hl7Message.withSegment("PID", …)`.
 
 #### Example
 
 ```ts
-// msg.addSegment("PID", pidSegment(patientIdentity(createRng(1))));
+// msg.withSegment("PID", pidSegment(patientIdentity(createRng(1))));
 ```
 
 ***
@@ -1406,7 +1406,7 @@ const { specClean, warnings } = roundTrip(generateAdt({ seed: 1 }));
 > **seededTimestamp**(`rng`): `string`
 
 A seeded HL7 `YYYYMMDDHHMMSS` timestamp (message/event time; recent-year range). Strict HL7 DTM, so
-`@cosyte/hl7` parses it back with no `TIMESTAMP_FALLBACK_FORMAT` warning.
+`@cosyte/hl7` parses it back with no `HL7_TIMESTAMP_FALLBACK_FORMAT` warning.
 
 #### Parameters
 

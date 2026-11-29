@@ -25,7 +25,7 @@ import { hl7Peer } from "../peers.js";
 
 /**
  * A seeded HL7 `YYYYMMDDHHMMSS` timestamp (message/event time; recent-year range). Strict HL7 DTM, so
- * `@cosyte/hl7` parses it back with no `TIMESTAMP_FALLBACK_FORMAT` warning.
+ * `@cosyte/hl7` parses it back with no `HL7_TIMESTAMP_FALLBACK_FORMAT` warning.
  *
  * @param rng - The seeded generator.
  * @returns A 14-digit `YYYYMMDDHHMMSS` timestamp string.
@@ -78,9 +78,35 @@ export function shiftTimestamp(timestamp: string, seconds: number): string {
   );
 }
 
+/**
+ * Append one segment and return the message to keep building on. On `@cosyte/hl7` 0.2 this is
+ * `withSegment`, which returns a new message; the 0.1 line has no `withSegment`, and its `addSegment`
+ * appends in place and returns the same message. Either way the bytes are the same.
+ *
+ * @param message - The message under construction.
+ * @param name - The segment name, e.g. `"PID"`.
+ * @param fields - The fields from field 1 on, each a string or a `RawField`.
+ * @returns The message with the segment appended.
+ * @example
+ * ```ts
+ * appendSegment(mshScaffold(createRng(1), "ORU^R01").message, "NTE", ["1"]);
+ * ```
+ * @internal
+ */
+export function appendSegment(
+  message: Hl7Message,
+  name: string,
+  fields: readonly (string | RawField)[],
+): Hl7Message {
+  // `withSegment` is absent on the 0.1 line, whatever the 0.2 types say.
+  return typeof message.withSegment === "function"
+    ? message.withSegment(name, fields)
+    : message.addSegment(name, fields);
+}
+
 /** The MSH scaffold shared by every generated message: the built message plus its seeded MSH values. */
 export interface MessageScaffold {
-  /** The `Hl7Message` with a complete MSH: chain `.addSegment(...)` to append the payload. */
+  /** The `Hl7Message` with a complete MSH: chain `.withSegment(...)` to append the payload. */
   readonly message: Hl7Message;
   /** The seeded `YYYYMMDDHHMMSS` message timestamp (MSH-7), reused for event/observation times. */
   readonly timestamp: string;
@@ -99,7 +125,7 @@ export interface MessageScaffold {
  * @example
  * ```ts
  * import { createRng } from "@cosyte/synth";
- * // mshScaffold(createRng(1), "ORU^R01").message.addSegment("PID", […]);
+ * // mshScaffold(createRng(1), "ORU^R01").message.withSegment("PID", […]);
  * ```
  */
 export function mshScaffold(rng: Rng, type: string): MessageScaffold {
@@ -164,15 +190,15 @@ export function patientIdentity(rng: Rng): PatientIdentity {
 }
 
 /**
- * Lay out a fully-populated `PID` segment from a {@link PatientIdentity} as `addSegment` fields: the
+ * Lay out a fully-populated `PID` segment from a {@link PatientIdentity} as `withSegment` fields: the
  * PHI-dense segment shared by every family. Components go through {@link componentsField} so the parser
  * lays out the `^` separators (building *through* the parser).
  *
  * @param id - The synthetic identity to render.
- * @returns The `PID` field list for `Hl7Message.addSegment("PID", …)`.
+ * @returns The `PID` field list for `Hl7Message.withSegment("PID", …)`.
  * @example
  * ```ts
- * // msg.addSegment("PID", pidSegment(patientIdentity(createRng(1))));
+ * // msg.withSegment("PID", pidSegment(patientIdentity(createRng(1))));
  * ```
  */
 export function pidSegment(id: PatientIdentity): readonly (string | RawField)[] {
@@ -315,10 +341,10 @@ function codedField(value: Readonly<{ code: string; text: string; system: string
  * phone, and the species in PID-35 and breed in PID-36. PID-19 (SSN) stays empty.
  *
  * @param id - The synthetic animal to render.
- * @returns The `PID` field list for `Hl7Message.addSegment("PID", …)`.
+ * @returns The `PID` field list for `Hl7Message.withSegment("PID", …)`.
  * @example
  * ```ts
- * // msg.addSegment("PID", animalPidSegment(animalIdentity(createRng(1), "20250101")));
+ * // msg.withSegment("PID", animalPidSegment(animalIdentity(createRng(1), "20250101")));
  * ```
  */
 export function animalPidSegment(id: AnimalIdentity): readonly (string | RawField)[] {
@@ -359,10 +385,10 @@ export function animalPidSegment(id: AnimalIdentity): readonly (string | RawFiel
  * (`OWN`, not verified against HL7 table 0063), address and phone.
  *
  * @param id - The synthetic animal whose owner to render.
- * @returns The `NK1` field list for `Hl7Message.addSegment("NK1", …)`.
+ * @returns The `NK1` field list for `Hl7Message.withSegment("NK1", …)`.
  * @example
  * ```ts
- * // msg.addSegment("NK1", ownerNk1Segment(animalIdentity(createRng(1), "20250101")));
+ * // msg.withSegment("NK1", ownerNk1Segment(animalIdentity(createRng(1), "20250101")));
  * ```
  */
 export function ownerNk1Segment(id: AnimalIdentity): readonly (string | RawField)[] {
@@ -384,6 +410,7 @@ export function ownerNk1Segment(id: AnimalIdentity): readonly (string | RawField
  * @param rng - The seeded generator.
  * @param subject - The resolved subject.
  * @param timestamp - The message timestamp (MSH-7): an animal's birth date is set against it.
+ * @returns The message with the subject's segments appended.
  * @internal
  */
 export function addSubject(
@@ -391,12 +418,14 @@ export function addSubject(
   rng: Rng,
   subject: Hl7Subject,
   timestamp: string,
-): void {
+): Hl7Message {
   if (subject === "person") {
-    message.addSegment("PID", pidSegment(patientIdentity(rng)));
-    return;
+    return appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
   }
   const animal = animalIdentity(rng, timestamp);
-  message.addSegment("PID", animalPidSegment(animal));
-  message.addSegment("NK1", ownerNk1Segment(animal));
+  return appendSegment(
+    appendSegment(message, "PID", animalPidSegment(animal)),
+    "NK1",
+    ownerNk1Segment(animal),
+  );
 }

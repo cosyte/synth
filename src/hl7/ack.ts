@@ -19,7 +19,7 @@ import { resolveKind } from "../select.js";
 import { hl7Peer } from "../peers.js";
 
 import { componentsField } from "./field.js";
-import { seededTimestamp, shiftTimestamp } from "./common.js";
+import { appendSegment, seededTimestamp, shiftTimestamp } from "./common.js";
 import { generateAdt } from "./adt.js";
 
 /**
@@ -85,7 +85,7 @@ export function generateAck(options: GenerateAckOptions = {}): Hl7Message {
     : seededTimestamp(rng);
   const trigger = inbound.get("MSH.9.2") ?? "";
 
-  const message = hl7Peer().buildMessage({
+  let message = hl7Peer().buildMessage({
     type: trigger === "" ? "ACK" : `ACK^${trigger}^ACK`,
     sendingApp: inbound.get("MSH.5") ?? "",
     sendingFacility: inbound.get("MSH.6") ?? "",
@@ -98,9 +98,9 @@ export function generateAck(options: GenerateAckOptions = {}): Hl7Message {
     // data, so it never echoes a `P` from the inbound message.
     processingId: "T",
   });
-  message.addSegment("MSA", [code, inboundControlId]);
+  message = appendSegment(message, "MSA", [code, inboundControlId]);
   if (code !== "AA") {
-    message.addSegment("ERR", [
+    message = appendSegment(message, "ERR", [
       "", // ERR-1 error code and location (backward compatible only)
       "", // ERR-2 error location
       componentsField(["207", "Application internal error", "HL70357"]), // ERR-3 HL7 error code

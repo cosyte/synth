@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import * as astm from "@cosyte/astm";
 import { composeAstmFrames, parseAstmRecords } from "@cosyte/astm";
+import * as fhir from "@cosyte/fhir";
 import { parseResource } from "@cosyte/fhir";
 import { parseX12 } from "@cosyte/x12";
 
@@ -19,6 +20,7 @@ import {
 } from "../src/astm/index.js";
 import { canonicalRecords } from "../src/astm/round-trip.js";
 import { roundTrip as fhirRoundTrip } from "../src/fhir/index.js";
+import { readBack } from "../src/fhir/round-trip.js";
 import {
   scriptRoundTrip,
   telecomRoundTrip,
@@ -155,15 +157,40 @@ describe("astmFramedRoundTrip on an off-spec framed stream", () => {
   });
 });
 
+describe("readBack on either @cosyte/fhir release line", () => {
+  const text = '{"resourceType":"Patient","active":true}';
+
+  it("takes the resource a 0.2 module returns as it is", () => {
+    const resource = parseResource(text);
+    const v02 = {
+      FHIR_WARNING_CODES: fhir.FHIR_WARNING_CODES,
+      parseResource: () => resource,
+    } as unknown as Pick<typeof fhir, "parseResource">;
+    expect(readBack(v02, text)).toBe(resource);
+  });
+
+  it("takes the resource out of the { resource, issues } a 0.1 module returns", () => {
+    const resource = parseResource(text);
+    const v01 = {
+      parseResource: () => ({ resource, issues: [] }),
+    } as unknown as Pick<typeof fhir, "parseResource">;
+    expect(readBack(v01, text)).toBe(resource);
+  });
+
+  it("reads the text with the installed module", () => {
+    expect(fhir.serializeResource(readBack(fhir, text))).toBe(text);
+  });
+});
+
 describe("FHIR roundTrip on an invalid resource", () => {
   it("lists each error code in both errors and warnings and is not valid", () => {
-    const { resource } = parseResource(
+    const resource = parseResource(
       '{"resourceType":"Patient","gender":"robot","birthDate":"1990-13-45"}',
     );
     const rt = fhirRoundTrip(resource);
     expect(rt.valid).toBe(false);
-    expect([...rt.errors].sort()).toEqual(["CODE_INVALID", "PRIMITIVE_INVALID"]);
-    expect([...rt.warnings].sort()).toEqual(["CODE_INVALID", "PRIMITIVE_INVALID"]);
+    expect([...rt.errors].sort()).toEqual(["FHIR_CODE_INVALID", "FHIR_PRIMITIVE_INVALID"]);
+    expect([...rt.warnings].sort()).toEqual(["FHIR_CODE_INVALID", "FHIR_PRIMITIVE_INVALID"]);
     expect(rt.byteStable).toBe(true);
     expect(rt.specClean).toBe(false);
   });

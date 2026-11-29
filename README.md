@@ -284,8 +284,8 @@ the realistic vendor deviations real traffic carries, and surfaces exactly the r
 quirk vocabulary **is the parsers' own profile systems**: a quirk deviates the message _structure_ so it
 round-trips to **exactly one intended, stable warning code** (the **intended-warning contract**), and
 where a built-in **public** parser profile claims the deviation, it round-trips cleanly under it
-(suppressed, or re-badged to `PROFILE_QUIRK_APPLIED`). A quirk never introduces a real-looking value:
-it changes shape, never provenance, so the synthetic-safety gate still passes.
+(suppressed, or re-badged to the parser's `PROFILE_QUIRK_APPLIED` code). A quirk never introduces a
+real-looking value: it changes shape, never provenance, so the synthetic-safety gate still passes.
 
 Quirks ship for the three richest profile systems, **HL7 v2, C-CDA, and ASTM**:
 
@@ -294,10 +294,10 @@ import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
 import { generateCcdaQuirk, ccdaQuirkRoundTrip } from "@cosyte/synth/ccda";
 import { generateAstmQuirk, astmQuirkRoundTrip } from "@cosyte/synth/astm";
 
-// A site-defined HL7 v2 Z-segment → exactly UNKNOWN_SEGMENT; the `visage` profile suppresses it.
-hl7QuirkRoundTrip(generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" })).warnings; // ["UNKNOWN_SEGMENT"]
+// A site-defined HL7 v2 Z-segment → exactly HL7_UNKNOWN_SEGMENT; the `visage` profile suppresses it.
+hl7QuirkRoundTrip(generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" })).warnings; // ["HL7_UNKNOWN_SEGMENT"]
 
-// A deprecated C-CDA LOINC → exactly DEPRECATED_LOINC; `smartScorecard` re-badges it.
+// A deprecated C-CDA LOINC → exactly CCDA_DEPRECATED_LOINC; `smartScorecard` re-badges it.
 ccdaQuirkRoundTrip(generateCcdaQuirk({ seed: 1, quirk: "deprecated-loinc" })).withProfile
   ?.tolerated; // true
 

@@ -334,6 +334,9 @@ documents the tolerance. Never a private vendor-attributed corpus.
 
 The **exact** parser warning code(s) a bare parse (no profile) surfaces for this quirk, the
 intended-warning contract. A quirk that produces any other code, or none, is a generation bug.
+The registries spell each code as the current parser line does (`HL7_UNKNOWN_SEGMENT`); an
+artifact generated on the 0.1 line of `@cosyte/hl7` or `@cosyte/ccda` carries the code without
+the prefix, as that line emits it.
 
 ##### name
 
@@ -372,7 +375,8 @@ The profile applied.
 > `readonly` **tolerated**: `boolean`
 
 `true` iff the profile handled the quirk as its disposition declares: `"suppressed"` ⇒ the intended
-code is gone; `"rebadged"` ⇒ the intended code is gone and `PROFILE_QUIRK_APPLIED` is present.
+code is gone; `"rebadged"` ⇒ the intended code is gone and the re-badge code is present
+(`PROFILE_QUIRK_APPLIED`, or `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2).
 
 ##### warnings
 
@@ -752,13 +756,13 @@ with `SYNTH_EMPTY_POOL`.
 How the parser's matching profile treats a quirk once it is active: the three shapes the parsers'
 profile systems actually exhibit (verified firsthand against each parser):
 
-- `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineProfile`
-  `customSegments` claim suppresses `UNKNOWN_SEGMENT` for a declared Z-segment).
+- `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineHl7Profile`
+  `customSegments` claim suppresses `HL7_UNKNOWN_SEGMENT` for a declared Z-segment).
 - `"rebadged"`, the profile **downgrades** the warning to the value-free `PROFILE_QUIRK_APPLIED`
   marker with `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile`
   `profileQuirkApplied`).
 - `"bare"`, no shipped profile tolerates it; the quirk targets a real coded leniency a consumer can
-  tolerate via their own `defineProfile`/`defineAstmProfile`, but no built-in re-badges it.
+  tolerate via their own `defineHl7Profile`/`defineAstmProfile`, but no built-in re-badges it.
 
 ***
 
@@ -874,8 +878,10 @@ neither does this module.
 
 > `const` **PROFILE\_QUIRK\_APPLIED**: `"PROFILE_QUIRK_APPLIED"` = `"PROFILE_QUIRK_APPLIED"`
 
-The stable, value-free re-badge code the C-CDA and ASTM parsers emit when a profile tolerates a
-quirk. HL7 v2 has no equivalent (it suppresses instead: see [QuirkProfileDisposition](#quirkprofiledisposition)).
+The stable, value-free re-badge code the ASTM parser and the 0.1 line of the C-CDA parser emit when
+a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it `CCDA_PROFILE_QUIRK_APPLIED`,
+and [profileTolerated](#profiletolerated) accepts either. HL7 v2 has no equivalent (it suppresses instead: see
+[QuirkProfileDisposition](#quirkprofiledisposition)).
 
 ***
 
@@ -1221,7 +1227,7 @@ SynthError `SYNTH_INTENDED_WARNING_MISMATCH` when the bare parse did not produce
 
 ```ts
 import { assertIntendedWarnings } from "@cosyte/synth";
-assertIntendedWarnings(["UNKNOWN_SEGMENT"], ["UNKNOWN_SEGMENT"]); // ok
+assertIntendedWarnings(["HL7_UNKNOWN_SEGMENT"], ["HL7_UNKNOWN_SEGMENT"]); // ok
 ```
 
 ***
@@ -2119,7 +2125,7 @@ The code(s) the parser emitted with the profile active.
 
 ```ts
 import { profileTolerated } from "@cosyte/synth";
-profileTolerated("suppressed", ["UNKNOWN_SEGMENT"], []); // true: the profile suppressed it
+profileTolerated("suppressed", ["HL7_UNKNOWN_SEGMENT"], []); // true: the profile suppressed it
 ```
 
 ***
@@ -2278,7 +2284,7 @@ SynthError with code `SYNTH_UNSUPPORTED_QUIRK` when `name` is not a supported qu
 ```ts
 import { resolveQuirk } from "@cosyte/synth";
 import { HL7_QUIRKS } from "@cosyte/synth/hl7";
-resolveQuirk(HL7_QUIRKS, "hl7v2", "unknown-zsegment").intendedWarnings; // ["UNKNOWN_SEGMENT"]
+resolveQuirk(HL7_QUIRKS, "hl7v2", "unknown-zsegment").intendedWarnings; // ["HL7_UNKNOWN_SEGMENT"]
 ```
 
 ***

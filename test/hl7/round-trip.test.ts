@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Hl7Message } from "@cosyte/hl7";
 
 import {
   generateAdt,
@@ -9,6 +10,7 @@ import {
   type AdtTrigger,
   type Hl7MessageKind,
 } from "../../src/hl7/index.js";
+import { appendSegment } from "../../src/hl7/common.js";
 import { isSyntheticSsn, isItinFormatted, isSyntheticPhone } from "../../src/index.js";
 
 const TRIGGERS: readonly AdtTrigger[] = ["A01", "A04", "A08"];
@@ -166,9 +168,35 @@ describe("HL7 v2 ADT generation: the round-trip harness proof", () => {
       type: "ADT^A01",
       controlId: "CID0000000001",
       timestamp: "20250101000000",
-    }).addSegment("PID", ["1"]);
+    }).withSegment("PID", ["1"]);
     const result = roundTrip(incomplete);
     expect(result.warnings.length).toBeGreaterThan(0);
     expect(result.specClean).toBe(false);
+  });
+});
+
+describe("appendSegment on either @cosyte/hl7 release line", () => {
+  it("keeps the new message a 0.2 withSegment returns and leaves the original as it was", async () => {
+    const { buildMessage } = await import("@cosyte/hl7");
+    const before = buildMessage({
+      type: "ADT^A01",
+      controlId: "CID1",
+      timestamp: "20250101000000",
+    });
+    const after = appendSegment(before, "NTE", ["1"]);
+    expect(after).not.toBe(before);
+    expect(after.toString()).toBe(`${before.toString()}NTE|1\r`);
+  });
+
+  it("appends in place on a 0.1 message, which has no withSegment", () => {
+    const calls: unknown[][] = [];
+    const v01 = {
+      addSegment(...args: unknown[]): unknown {
+        calls.push(args);
+        return this;
+      },
+    } as unknown as Hl7Message;
+    expect(appendSegment(v01, "NTE", ["1"])).toBe(v01);
+    expect(calls).toEqual([["NTE", ["1"]]]);
   });
 });

@@ -60,7 +60,7 @@ import { generatePatient, roundTrip } from "@cosyte/synth/fhir";
 import { loadStructureDefinition, parseResource } from "@cosyte/fhir";
 import { readFileSync } from "node:fs";
 
-const { resource } = parseResource(readFileSync("us-core-patient.json", "utf8"));
+const resource = parseResource(readFileSync("us-core-patient.json", "utf8"));
 const usCorePatient = loadStructureDefinition(resource);
 
 const result = roundTrip(generatePatient({ seed: 1, profile: "us-core" }), {

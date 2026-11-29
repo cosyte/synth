@@ -23,7 +23,14 @@ import { createRng } from "../rng/rng.js";
 import { componentsField } from "./field.js";
 import type { Rng } from "../rng/rng.js";
 
-import { addSubject, hl7Subjects, mshScaffold, shiftTimestamp, type Hl7Subject } from "./common.js";
+import {
+  addSubject,
+  appendSegment,
+  hl7Subjects,
+  mshScaffold,
+  shiftTimestamp,
+  type Hl7Subject,
+} from "./common.js";
 import { resolveKind } from "../select.js";
 
 /**
@@ -118,12 +125,13 @@ export function generateAdt(options: GenerateAdtOptions = {}): Hl7Message {
   const rng = createRng(seed);
 
   if (trigger === "A01" || trigger === "A04" || trigger === "A08") {
-    const { message, timestamp } = mshScaffold(rng, `ADT^${trigger}`);
-    message.addSegment("EVN", [trigger, timestamp]);
-    addSubject(message, rng, subject, timestamp);
+    const { message: scaffolded, timestamp } = mshScaffold(rng, `ADT^${trigger}`);
+    let message = scaffolded;
+    message = appendSegment(message, "EVN", [trigger, timestamp]);
+    message = addSubject(message, rng, subject, timestamp);
 
     const patientClass = rng.pick(["I", "O", "E"] as const);
-    message.addSegment("PV1", [
+    message = appendSegment(message, "PV1", [
       "1", // PV1-1 set id
       patientClass, // PV1-2 patient class
       location(rng), // PV1-3 PL
@@ -131,10 +139,14 @@ export function generateAdt(options: GenerateAdtOptions = {}): Hl7Message {
     return message;
   }
 
-  const { message, timestamp } = mshScaffold(rng, `ADT^${trigger}^${structureOf(trigger)}`);
-  message.addSegment("EVN", [trigger, timestamp]);
-  addSubject(message, rng, subject, timestamp);
-  message.addSegment("PV1", visit(rng, trigger, timestamp));
+  const { message: scaffolded, timestamp } = mshScaffold(
+    rng,
+    `ADT^${trigger}^${structureOf(trigger)}`,
+  );
+  let message = scaffolded;
+  message = appendSegment(message, "EVN", [trigger, timestamp]);
+  message = addSubject(message, rng, subject, timestamp);
+  message = appendSegment(message, "PV1", visit(rng, trigger, timestamp));
   return message;
 }
 

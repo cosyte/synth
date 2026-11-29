@@ -111,8 +111,8 @@ import { generateCcdaQuirk } from "@cosyte/synth/ccda";
 const fixture = generateCcdaQuirk({ seed: 12345, quirk: "deprecated-loinc" });
 const doc = parseCcda(fixture.content);
 
-fixture.intendedWarnings; // => ["DEPRECATED_LOINC"]
-doc.warnings.map((w) => w.code); // => ["DEPRECATED_LOINC"]
+fixture.intendedWarnings; // => ["CCDA_DEPRECATED_LOINC"]
+doc.warnings.map((w) => w.code); // => ["CCDA_DEPRECATED_LOINC"]
 doc.documentType; // => "ccd"
 ```
 

@@ -13,7 +13,13 @@ import type { Hl7Message } from "@cosyte/hl7";
 import { createRng } from "../rng/rng.js";
 
 import { componentsField } from "./field.js";
-import { mshScaffold, patientIdentity, pidSegment, seededTimestamp } from "./common.js";
+import {
+  appendSegment,
+  mshScaffold,
+  patientIdentity,
+  pidSegment,
+  seededTimestamp,
+} from "./common.js";
 import { EXAMPLE_VACCINES } from "./example-codes.js";
 
 /** Options for {@link generateVxu}. */
@@ -43,12 +49,12 @@ export function generateVxu(options: GenerateVxuOptions = {}): Hl7Message {
   const seed = options.seed ?? 0;
   const rng = createRng(seed);
 
-  const { message } = mshScaffold(rng, "VXU^V04");
-  message.addSegment("PID", pidSegment(patientIdentity(rng)));
+  let { message } = mshScaffold(rng, "VXU^V04");
+  message = appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
 
   const placer = rng.digits(8);
   const filler = rng.digits(8);
-  message.addSegment("ORC", [
+  message = appendSegment(message, "ORC", [
     "RE", // ORC-1 order control (observation to follow / record)
     placer, // ORC-2 placer order number
     filler, // ORC-3 filler order number
@@ -58,7 +64,7 @@ export function generateVxu(options: GenerateVxuOptions = {}): Hl7Message {
   const administeredAt = seededTimestamp(rng);
   const doseAmount = String(rng.int(1, 5) / 10); // 0.1 to 0.5 mL, structural only
 
-  message.addSegment("RXA", [
+  message = appendSegment(message, "RXA", [
     "0", // RXA-1 give sub-id counter
     "1", // RXA-2 administration sub-id counter
     administeredAt, // RXA-3 date/time start of administration
@@ -81,7 +87,7 @@ export function generateVxu(options: GenerateVxuOptions = {}): Hl7Message {
     "CP", // RXA-20 completion status (complete)
   ]);
 
-  message.addSegment("RXR", [
+  message = appendSegment(message, "RXR", [
     componentsField(["IM", "Intramuscular", "HL70162"]), // RXR-1 route (CE)
     componentsField(["LD", "Left Deltoid", "HL70163"]), // RXR-2 administration site (CE)
   ]);

@@ -16,6 +16,7 @@ import { createRng, type Rng } from "../rng/rng.js";
 import { componentsField } from "./field.js";
 import {
   addSubject,
+  appendSegment,
   hl7Subjects,
   mshScaffold,
   seededTimestamp,
@@ -85,13 +86,14 @@ export function generateOru(options: GenerateOruOptions = {}): Hl7Message {
   const subject = resolveKind(hl7Subjects(), options.subject ?? "person");
   const rng = createRng(seed);
 
-  const { message, timestamp } = mshScaffold(rng, "ORU^R01");
-  addSubject(message, rng, subject, timestamp);
+  const { message: scaffolded, timestamp } = mshScaffold(rng, "ORU^R01");
+  let message = scaffolded;
+  message = addSubject(message, rng, subject, timestamp);
 
   const service = rng.pick(EXAMPLE_ORDER_SERVICES);
   const placer = rng.digits(8);
   const filler = rng.digits(8);
-  message.addSegment("OBR", [
+  message = appendSegment(message, "OBR", [
     "1", // OBR-1 set id
     placer, // OBR-2 placer order number
     filler, // OBR-3 filler order number
@@ -103,7 +105,7 @@ export function generateOru(options: GenerateOruOptions = {}): Hl7Message {
 
   const obxCount = rng.int(1, 3);
   for (let i = 1; i <= obxCount; i += 1) {
-    message.addSegment("OBX", obxSegment(rng, i));
+    message = appendSegment(message, "OBX", obxSegment(rng, i));
   }
 
   return message;

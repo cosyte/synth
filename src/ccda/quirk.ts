@@ -3,18 +3,18 @@
  * *structure* of an otherwise spec-clean document (built through `@cosyte/ccda`'s `buildCcda`) so it
  * round-trips through `parseCcda` to **exactly** one intended, stable warning code: the tolerance a
  * `defineCcdaProfile` profile encodes. With the matching built-in profile active, that warning is
- * **re-badged** to the value-free `PROFILE_QUIRK_APPLIED` marker (`expected: true`, `toleratedCode` = the
- * original), exactly as the parser's `profileQuirkApplied` does.
+ * **re-badged** to the value-free `CCDA_PROFILE_QUIRK_APPLIED` marker (`expected: true`, `toleratedCode` =
+ * the original), exactly as the parser's `profileQuirkApplied` does.
  *
  * The deviation is applied **post-serialize**. Three quirks ship, each
  * publicly grounded and re-badged by a built-in public profile:
  *
- * - **`template-extension-absent`** → `TEMPLATE_EXTENSION_ABSENT` (profile `legacyR11`). The R2.1
+ * - **`template-extension-absent`** → `CCDA_TEMPLATE_EXTENSION_ABSENT` (profile `legacyR11`). The R2.1
  *   `@extension="2015-08-01"` version stamp is dropped from the document-type templateId: a legacy
  *   R1.1-era document shape.
- * - **`deprecated-loinc`** → `DEPRECATED_LOINC` (profile `smartScorecard`). A result/vital observation
+ * - **`deprecated-loinc`** → `CCDA_DEPRECATED_LOINC` (profile `smartScorecard`). A result/vital observation
  *   LOINC code is swapped to a known-deprecated LOINC (`41909-3`).
- * - **`deprecated-code-system`** → `DEPRECATED_CODE_SYSTEM` (profile `smartScorecard`). A problem
+ * - **`deprecated-code-system`** → `CCDA_DEPRECATED_CODE_SYSTEM` (profile `smartScorecard`). A problem
  *   observation's value is swapped to a deprecated code system (ICD-9-CM `2.16.840.1.113883.6.103`).
  *
  * A quirk **never** introduces a real-looking value: it changes a template stamp or a code, never a PHI
@@ -23,6 +23,7 @@
  * @module
  */
 
+import type * as Ccda from "@cosyte/ccda";
 import type { CcdaProfile } from "@cosyte/ccda";
 
 import { createRng } from "../rng/rng.js";
@@ -36,6 +37,7 @@ import {
   profileTolerated,
   validateProfileQuirks,
   assertIntendedWarnings,
+  codesOnLine,
   type QuirkDescriptor,
   type QuirkArtifact,
   type QuirkRoundTripResult,
@@ -53,7 +55,7 @@ export const CCDA_QUIRKS: Readonly<Record<CcdaQuirkName, QuirkDescriptor>> = Obj
   "template-extension-absent": Object.freeze({
     name: "template-extension-absent",
     format: "ccda",
-    intendedWarnings: Object.freeze(["TEMPLATE_EXTENSION_ABSENT"]),
+    intendedWarnings: Object.freeze(["CCDA_TEMPLATE_EXTENSION_ABSENT"]),
     grounding:
       "ONC 2015 Edition §170.315(b)(1) + HL7/C-CDA-Examples (CC0): legacy R1.1-era documents omit the " +
       "R2.1 @extension=2015-08-01 version stamp. Re-badged by @cosyte/ccda's public `legacyR11` profile.",
@@ -63,7 +65,7 @@ export const CCDA_QUIRKS: Readonly<Record<CcdaQuirkName, QuirkDescriptor>> = Obj
   "deprecated-loinc": Object.freeze({
     name: "deprecated-loinc",
     format: "ccda",
-    intendedWarnings: Object.freeze(["DEPRECATED_LOINC"]),
+    intendedWarnings: Object.freeze(["CCDA_DEPRECATED_LOINC"]),
     grounding:
       "SMART C-CDA Scorecard + D'Amore et al., JAMIA 2014: real documents carry deprecated LOINC codes " +
       "(e.g. 41909-3). Re-badged by @cosyte/ccda's public `smartScorecard` profile.",
@@ -73,7 +75,7 @@ export const CCDA_QUIRKS: Readonly<Record<CcdaQuirkName, QuirkDescriptor>> = Obj
   "deprecated-code-system": Object.freeze({
     name: "deprecated-code-system",
     format: "ccda",
-    intendedWarnings: Object.freeze(["DEPRECATED_CODE_SYSTEM"]),
+    intendedWarnings: Object.freeze(["CCDA_DEPRECATED_CODE_SYSTEM"]),
     grounding:
       "SMART C-CDA Scorecard + D'Amore et al., JAMIA 2014: legacy problem lists code diagnoses in " +
       "ICD-9-CM (2.16.840.1.113883.6.103). Re-badged by @cosyte/ccda's public `smartScorecard` profile.",
@@ -81,6 +83,15 @@ export const CCDA_QUIRKS: Readonly<Record<CcdaQuirkName, QuirkDescriptor>> = Obj
     disposition: "rebadged",
   }),
 });
+
+/**
+ * A quirk's intended codes as the installed `@cosyte/ccda` spells them: its 0.1 line has no
+ * `CCDA_WARNING_CODES` and no `CCDA_` prefix on a code.
+ */
+function intendedOnLine(descriptor: QuirkDescriptor): readonly string[] {
+  const peer = ccdaPeer() as Partial<Pick<typeof Ccda, "CCDA_WARNING_CODES">>;
+  return codesOnLine(descriptor.intendedWarnings, "CCDA_", peer.CCDA_WARNING_CODES !== undefined);
+}
 
 /** The tolerating C-CDA profile object for a quirk. */
 function toleratingProfile(quirk: CcdaQuirkName): CcdaProfile {
@@ -92,7 +103,7 @@ function toleratingProfile(quirk: CcdaQuirkName): CcdaProfile {
 /**
  * The document-type templateId roots whose R2.1 `@extension` stamp the `legacyR11` quirk drops: the
  * US Realm Header (`…22.1.1`) **and** every document-type template `buildCcda` emits: CCD (`…22.1.2`)
- * and Referral Note (`…22.1.14`). The parser keys `TEMPLATE_EXTENSION_ABSENT` on the **document-type**
+ * and Referral Note (`…22.1.14`). The parser keys `CCDA_TEMPLATE_EXTENSION_ABSENT` on the **document-type**
  * template, so this must cover each generable document type; dropping a root a given document does not
  * carry is a harmless no-op, and the generation-time contract assertion catches any type left uncovered.
  */
@@ -188,7 +199,7 @@ export interface GenerateCcdaQuirkOptions {
  * ```ts
  * import { generateCcdaQuirk, ccdaQuirkRoundTrip } from "@cosyte/synth/ccda";
  * const rt = ccdaQuirkRoundTrip(generateCcdaQuirk({ seed: 1, quirk: "deprecated-loinc" }));
- * rt.withProfile?.tolerated; // true, `smartScorecard` re-badges DEPRECATED_LOINC
+ * rt.withProfile?.tolerated; // true, `smartScorecard` re-badges CCDA_DEPRECATED_LOINC
  * ```
  */
 export function generateCcdaQuirk(options: GenerateCcdaQuirkOptions): QuirkArtifact {
@@ -197,11 +208,12 @@ export function generateCcdaQuirk(options: GenerateCcdaQuirkOptions): QuirkArtif
   const descriptor = resolveQuirk(CCDA_QUIRKS, "ccda", options.quirk);
   const clean = ccdaPeer().serializeCcda(generateCcda({ seed, documentType }));
   const content = injectCcdaQuirk(options.quirk, clean);
+  const intendedWarnings = intendedOnLine(descriptor);
   // Self-check the intended-warning contract at generation time: never emit a mislabeled fixture (a
   // transform can change bytes on the wrong template and still produce no warning, e.g. a document
   // type whose document-type root is not in DOC_TEMPLATE_ROOTS).
   assertIntendedWarnings(
-    descriptor.intendedWarnings,
+    intendedWarnings,
     ccdaPeer()
       .parseCcda(content)
       .warnings.map((w) => String(w.code)),
@@ -211,14 +223,14 @@ export function generateCcdaQuirk(options: GenerateCcdaQuirkOptions): QuirkArtif
     quirk: descriptor.name,
     kind: documentType,
     content,
-    intendedWarnings: descriptor.intendedWarnings,
+    intendedWarnings,
   });
 }
 
 /**
  * Round-trip a C-CDA quirk artifact through `@cosyte/ccda` and report the intended-warning verdict: a bare
  * parse must produce **exactly** the intended code, and the matching public profile
- * must re-badge it to `PROFILE_QUIRK_APPLIED`.
+ * must re-badge it to `CCDA_PROFILE_QUIRK_APPLIED`.
  *
  * @param artifact - The quirk artifact (from {@link generateCcdaQuirk}).
  * @returns The {@link QuirkRoundTripResult}.

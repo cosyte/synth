@@ -13,11 +13,12 @@ right warning?
 
 Each quirk changes the structure of a message that otherwise reads back with no warnings, so that a
 parse with no profile raises exactly one intended warning code. The quirks are the ones the Cosyte
-parsers' own profile systems (`defineProfile` in `@cosyte/hl7`, `defineCcdaProfile` in
+parsers' own profile systems (`defineHl7Profile` in `@cosyte/hl7`, `defineCcdaProfile` in
 `@cosyte/ccda`, `defineAstmProfile` in `@cosyte/astm`) describe as tolerable. Where a built-in public
 profile claims the deviation, the round trip also parses under that profile and reports whether it
-was suppressed or re-badged to `PROFILE_QUIRK_APPLIED`. Every quirk generator checks the intended
-warning before it returns, so it never hands you a fixture that does not raise it.
+was suppressed or re-badged (to `CCDA_PROFILE_QUIRK_APPLIED` in C-CDA, `PROFILE_QUIRK_APPLIED` in
+ASTM). Every quirk generator checks the intended warning before it returns, so it never hands you a
+fixture that does not raise it.
 
 A quirk changes the shape of a message, never where its values come from, so a quirk fixture is as
 synthetic as any other. Quirks ship for HL7 v2, C-CDA, and ASTM; the
@@ -26,29 +27,29 @@ synthetic as any other. Quirks ship for HL7 v2, C-CDA, and ASTM; the
 ## HL7 v2: a vendor Z segment
 
 A site-defined `Z` segment is the usual HL7 v2 quirk. A parse with no profile flags it
-`UNKNOWN_SEGMENT`; a profile that declares the segment suppresses it. Here that is
+`HL7_UNKNOWN_SEGMENT`; a profile that declares the segment suppresses it. Here that is
 `@cosyte/hl7`'s public `visage` imaging profile, which declares `ZDS`:
 
 ```ts runnable
 import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
 
 const rt = hl7QuirkRoundTrip(generateHl7Quirk({ seed: 12345, quirk: "unknown-zsegment" }));
-rt.warnings; // => ["UNKNOWN_SEGMENT"]
+rt.warnings; // => ["HL7_UNKNOWN_SEGMENT"]
 rt.intendedWarningHeld; // => true
 rt.withProfile?.tolerated; // => true
 ```
 
 ## C-CDA: a deprecated LOINC code
 
-C-CDA profiles re-badge a tolerated deviation to `PROFILE_QUIRK_APPLIED`. A deprecated result LOINC
-code raises `DEPRECATED_LOINC`, and `@cosyte/ccda`'s public `smartScorecard` profile re-badges it:
+C-CDA profiles re-badge a tolerated deviation to `CCDA_PROFILE_QUIRK_APPLIED`. A deprecated result
+LOINC code raises `CCDA_DEPRECATED_LOINC`, and `@cosyte/ccda`'s public `smartScorecard` profile re-badges it:
 
 ```ts runnable
 import { generateCcdaQuirk, ccdaQuirkRoundTrip } from "@cosyte/synth/ccda";
 
 const rt = ccdaQuirkRoundTrip(generateCcdaQuirk({ seed: 12345, quirk: "deprecated-loinc" }));
-rt.warnings; // => ["DEPRECATED_LOINC"]
-rt.withProfile?.warnings; // => ["PROFILE_QUIRK_APPLIED"]
+rt.warnings; // => ["CCDA_DEPRECATED_LOINC"]
+rt.withProfile?.warnings; // => ["CCDA_PROFILE_QUIRK_APPLIED"]
 rt.withProfile?.tolerated; // => true
 ```
 
@@ -115,7 +116,8 @@ const labFeed = defineSynthProfile({ name: "lab-feed", quirks: ["unknown-escape"
 const corpus = hl7QuirkCorpus({ seed: 1, count: 2, profile: labFeed });
 
 corpus.manifest.quirks; // => ["unknown-escape"]
-corpus.artifacts.map((a) => a.warnings); // => [["UNKNOWN_ESCAPE_SEQUENCE"], ["UNKNOWN_ESCAPE_SEQUENCE"]]
+corpus.artifacts.map((a) => a.warnings);
+// => [["HL7_UNKNOWN_ESCAPE_SEQUENCE"], ["HL7_UNKNOWN_ESCAPE_SEQUENCE"]]
 ```
 
 A profile that names a quirk outside the format's registry throws `SYNTH_UNSUPPORTED_QUIRK`, and

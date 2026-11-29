@@ -13,7 +13,7 @@ import type { Hl7Message } from "@cosyte/hl7";
 import { createRng } from "../rng/rng.js";
 
 import { componentsField } from "./field.js";
-import { mshScaffold, patientIdentity, pidSegment } from "./common.js";
+import { appendSegment, mshScaffold, patientIdentity, pidSegment } from "./common.js";
 
 /** The local charge codes drawn from (`FT1-7`, coding system `99SYN`): plainly fake. */
 function charges(): readonly { readonly code: string; readonly text: string }[] {
@@ -52,15 +52,16 @@ export function generateDft(options: GenerateDftOptions = {}): Hl7Message {
   const seed = options.seed ?? 0;
   const rng = createRng(seed);
 
-  const { message, timestamp } = mshScaffold(rng, "DFT^P03^DFT_P03");
-  message.addSegment("EVN", ["P03", timestamp]);
-  message.addSegment("PID", pidSegment(patientIdentity(rng)));
-  message.addSegment("PV1", ["1", rng.pick(["I", "O", "E"] as const)]);
+  const { message: scaffolded, timestamp } = mshScaffold(rng, "DFT^P03^DFT_P03");
+  let message = scaffolded;
+  message = appendSegment(message, "EVN", ["P03", timestamp]);
+  message = appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
+  message = appendSegment(message, "PV1", ["1", rng.pick(["I", "O", "E"] as const)]);
 
   const transactionId = `SYNTHTXN${rng.digits(8)}`;
   const charge = rng.pick(charges());
   const quantity = String(rng.int(1, 3));
-  message.addSegment("FT1", [
+  message = appendSegment(message, "FT1", [
     "1", // FT1-1 set id
     transactionId, // FT1-2 transaction id
     "", // FT1-3 transaction batch id

@@ -3,7 +3,7 @@
  * *synthetic-by-construction* through each parser's own builder, the quirk layer proves the mirror
  * property: a **deliberately off-spec** fixture round-trips to **exactly the intended parser warning
  * code(s)**, no more, no fewer. The quirk vocabulary **is the parsers' own profile systems**
- * (`hl7.defineProfile`, `ccda.defineCcdaProfile`, `astm.defineAstmProfile`): a quirk exercises exactly
+ * (`hl7.defineHl7Profile`, `ccda.defineCcdaProfile`, `astm.defineAstmProfile`): a quirk exercises exactly
  * the tolerance the corresponding parser profile encodes, so a quirk fixture is never a fiction, it
  * targets a documented, coded leniency (the **intended-warning contract**).
  *
@@ -22,21 +22,54 @@ import type { SynthProfile } from "./profile.js";
  * How the parser's matching profile treats a quirk once it is active: the three shapes the parsers'
  * profile systems actually exhibit (verified firsthand against each parser):
  *
- * - `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineProfile`
- *   `customSegments` claim suppresses `UNKNOWN_SEGMENT` for a declared Z-segment).
+ * - `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineHl7Profile`
+ *   `customSegments` claim suppresses `HL7_UNKNOWN_SEGMENT` for a declared Z-segment).
  * - `"rebadged"`, the profile **downgrades** the warning to the value-free `PROFILE_QUIRK_APPLIED`
  *   marker with `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile`
  *   `profileQuirkApplied`).
  * - `"bare"`, no shipped profile tolerates it; the quirk targets a real coded leniency a consumer can
- *   tolerate via their own `defineProfile`/`defineAstmProfile`, but no built-in re-badges it.
+ *   tolerate via their own `defineHl7Profile`/`defineAstmProfile`, but no built-in re-badges it.
  */
 export type QuirkProfileDisposition = "suppressed" | "rebadged" | "bare";
 
 /**
- * The stable, value-free re-badge code the C-CDA and ASTM parsers emit when a profile tolerates a
- * quirk. HL7 v2 has no equivalent (it suppresses instead: see {@link QuirkProfileDisposition}).
+ * The stable, value-free re-badge code the ASTM parser and the 0.1 line of the C-CDA parser emit when
+ * a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it `CCDA_PROFILE_QUIRK_APPLIED`,
+ * and {@link profileTolerated} accepts either. HL7 v2 has no equivalent (it suppresses instead: see
+ * {@link QuirkProfileDisposition}).
  */
 export const PROFILE_QUIRK_APPLIED = "PROFILE_QUIRK_APPLIED";
+
+/** Every spelling of the re-badge code: {@link PROFILE_QUIRK_APPLIED} and the C-CDA 0.2 one. */
+const REBADGE_CODES: readonly string[] = Object.freeze([
+  PROFILE_QUIRK_APPLIED,
+  "CCDA_PROFILE_QUIRK_APPLIED",
+]);
+
+/**
+ * A parser's codes as the installed release line spells them. The 0.2 lines of `@cosyte/hl7` and
+ * `@cosyte/ccda` put the library's prefix on every code; their 0.1 lines spell the same code without
+ * it. The registries here hold the prefixed code, so a 0.1 parser's verdict is compared with the
+ * code it actually emits.
+ *
+ * @param codes - The prefixed codes.
+ * @param prefix - The library's prefix, e.g. `"HL7_"`.
+ * @param prefixed - Whether the installed parser puts the prefix on its codes.
+ * @returns `codes` itself when `prefixed`, else a frozen copy with the prefix taken off each code.
+ * @example
+ * ```ts
+ * codesOnLine(["HL7_UNKNOWN_SEGMENT"], "HL7_", false); // ["UNKNOWN_SEGMENT"]
+ * ```
+ * @internal
+ */
+export function codesOnLine(
+  codes: readonly string[],
+  prefix: string,
+  prefixed: boolean,
+): readonly string[] {
+  if (prefixed) return codes;
+  return Object.freeze(codes.map((c) => (c.startsWith(prefix) ? c.slice(prefix.length) : c)));
+}
 
 /**
  * A public, grounded description of one vendor quirk: the metadata that binds a quirk recipe to a real
@@ -51,6 +84,9 @@ export interface QuirkDescriptor {
   /**
    * The **exact** parser warning code(s) a bare parse (no profile) surfaces for this quirk, the
    * intended-warning contract. A quirk that produces any other code, or none, is a generation bug.
+   * The registries spell each code as the current parser line does (`HL7_UNKNOWN_SEGMENT`); an
+   * artifact generated on the 0.1 line of `@cosyte/hl7` or `@cosyte/ccda` carries the code without
+   * the prefix, as that line emits it.
    */
   readonly intendedWarnings: readonly string[];
   /**
@@ -88,7 +124,8 @@ export interface QuirkProfiledVerdict {
   readonly warnings: readonly string[];
   /**
    * `true` iff the profile handled the quirk as its disposition declares: `"suppressed"` ⇒ the intended
-   * code is gone; `"rebadged"` ⇒ the intended code is gone and `PROFILE_QUIRK_APPLIED` is present.
+   * code is gone; `"rebadged"` ⇒ the intended code is gone and the re-badge code is present
+   * (`PROFILE_QUIRK_APPLIED`, or `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2).
    */
   readonly tolerated: boolean;
 }
@@ -154,7 +191,7 @@ export function sameCodeSet(a: readonly string[], b: readonly string[]): boolean
  * ```ts
  * import { resolveQuirk } from "@cosyte/synth";
  * import { HL7_QUIRKS } from "@cosyte/synth/hl7";
- * resolveQuirk(HL7_QUIRKS, "hl7v2", "unknown-zsegment").intendedWarnings; // ["UNKNOWN_SEGMENT"]
+ * resolveQuirk(HL7_QUIRKS, "hl7v2", "unknown-zsegment").intendedWarnings; // ["HL7_UNKNOWN_SEGMENT"]
  * ```
  */
 export function resolveQuirk(
@@ -182,7 +219,7 @@ export function resolveQuirk(
  * @example
  * ```ts
  * import { profileTolerated } from "@cosyte/synth";
- * profileTolerated("suppressed", ["UNKNOWN_SEGMENT"], []); // true: the profile suppressed it
+ * profileTolerated("suppressed", ["HL7_UNKNOWN_SEGMENT"], []); // true: the profile suppressed it
  * ```
  */
 export function profileTolerated(
@@ -195,7 +232,7 @@ export function profileTolerated(
     case "suppressed":
       return !stillHasIntended;
     case "rebadged":
-      return !stillHasIntended && warningsUnderProfile.includes(PROFILE_QUIRK_APPLIED);
+      return !stillHasIntended && warningsUnderProfile.some((c) => REBADGE_CODES.includes(c));
     case "bare":
       return false;
   }
@@ -223,7 +260,7 @@ export function profileTolerated(
  * @example
  * ```ts
  * import { assertIntendedWarnings } from "@cosyte/synth";
- * assertIntendedWarnings(["UNKNOWN_SEGMENT"], ["UNKNOWN_SEGMENT"]); // ok
+ * assertIntendedWarnings(["HL7_UNKNOWN_SEGMENT"], ["HL7_UNKNOWN_SEGMENT"]); // ok
  * ```
  */
 export function assertIntendedWarnings(

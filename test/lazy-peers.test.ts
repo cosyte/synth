@@ -262,6 +262,12 @@ describe("the C-CDA code-system OIDs written out so the subpath need not load @c
       codes.RXNORM_OID,
       codes.CVX_OID,
       codes.NCI_ROUTE_OID,
-    ]).toEqual([ccda.LOINC, ccda.SNOMED_CT, ccda.RXNORM, ccda.CVX, ccda.NCI_ROUTE]);
+    ]).toEqual([
+      ccda.LOINC_OID,
+      ccda.SNOMED_CT_OID,
+      ccda.RXNORM_OID,
+      ccda.CVX_OID,
+      ccda.NCI_ROUTE_OID,
+    ]);
   });
 });
