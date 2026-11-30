@@ -433,3 +433,50 @@ jobs:
 
       - name: docs-content follows the docs-content standard, and no sample prints an identifying value
         run: pnpm check:docs-content
+
+  # ── THE DOCS SAMPLES AGAINST THE PACKED TARBALL ──────────────────────────────────────────────
+  #
+  # The release runs every docs-content sample against the packed tarball, installed with npm into
+  # a clean directory together with every optional peer by its `peerDependencies` range. That gate
+  # sits in the shared release workflow, which runs only once a version is due, so a pull request
+  # never ran it. The samples suite in `pnpm test` runs against this repository's lockfile, and that
+  # tree is not the one npm resolves for a reader: with every peer installed, npm takes the release
+  # line each peer's own peer ranges allow, so a reader can get the 0.1 line of a parser while the
+  # lockfile holds 0.2. This job runs the release's own gate script, at the same shared reference
+  # as the callers above, on every pull request and every push to main, so a sample that holds on
+  # one line only fails here and not at release. Move `ref` with the `uses:` references above.
+  # Added on top of the caller above, never instead of it, and not one of the determinism jobs.
+  # `tarball-samples` is a new context and deliberately NOT required yet.
+  tarball-samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out the shared release tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cosyte/.github
+          ref: ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
+          path: .cosyte-release-tooling
+          persist-credentials: false
+
+      # `npm pack` reads `files` and `.npmignore`, never git, but the checkout stays out of this
+      # repository's status all the same.
+      - name: Hide the tooling checkout from this repository's git
+        run: printf '\n/.cosyte-release-tooling/\n' >> .git/info/exclude
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build (the tarball packs dist/)
+        run: pnpm build
+
+      - name: Run every docs sample against the packed tarball
+        run: node .cosyte-release-tooling/scripts/tarball-samples.mjs --repo . --docs-dir docs-content
