@@ -12,7 +12,13 @@ import type { Hl7Message } from "@cosyte/hl7";
 import { createRng } from "../rng/rng.js";
 
 import { componentsField } from "./field.js";
-import { mshScaffold, patientIdentity, pidSegment, seededTimestamp } from "./common.js";
+import {
+  appendSegment,
+  mshScaffold,
+  patientIdentity,
+  pidSegment,
+  seededTimestamp,
+} from "./common.js";
 
 /** Options for {@link generateSiu}. */
 export interface GenerateSiuOptions {
@@ -41,14 +47,14 @@ export function generateSiu(options: GenerateSiuOptions = {}): Hl7Message {
   const seed = options.seed ?? 0;
   const rng = createRng(seed);
 
-  const { message } = mshScaffold(rng, "SIU^S12");
+  let { message } = mshScaffold(rng, "SIU^S12");
 
   const placerAppt = rng.digits(8);
   const fillerAppt = rng.digits(8);
   const startAt = seededTimestamp(rng);
   const durationMinutes = String(rng.int(15, 90));
 
-  message.addSegment("SCH", [
+  message = appendSegment(message, "SCH", [
     placerAppt, // SCH-1 placer appointment id
     fillerAppt, // SCH-2 filler appointment id
     "", // SCH-3 occurrence number
@@ -62,14 +68,14 @@ export function generateSiu(options: GenerateSiuOptions = {}): Hl7Message {
     componentsField(["1", "", startAt, "", "", "", durationMinutes]), // SCH-11 appointment timing quantity (TQ)
   ]);
 
-  message.addSegment("PID", pidSegment(patientIdentity(rng)));
+  message = appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
 
-  message.addSegment("RGS", [
+  message = appendSegment(message, "RGS", [
     "1", // RGS-1 set id
     "A", // RGS-2 segment action code (add)
   ]);
 
-  message.addSegment("AIL", [
+  message = appendSegment(message, "AIL", [
     "1", // AIL-1 set id
     "A", // AIL-2 segment action code
     componentsField(["SYNTHCLINIC", "Synthetic Clinic", "COSYTE-SYNTH"]), // AIL-3 location resource id

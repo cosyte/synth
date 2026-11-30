@@ -1,16 +1,16 @@
 /**
  * HL7 v2 **vendor-quirk generation**. A quirk deviates the
  * *structure* of an otherwise spec-clean message so it round-trips through `@cosyte/hl7` to **exactly**
- * one intended, stable warning code: the tolerance a `defineProfile` profile encodes. The deviation is
+ * one intended, stable warning code: the tolerance a `defineHl7Profile` profile encodes. The deviation is
  * applied **post-serialize**.
  *
  * Two publicly-groundable quirks ship (cited-public, never a private vendor corpus):
  *
- * - **`unknown-zsegment`** → `UNKNOWN_SEGMENT`. HL7 v2.x §2.5 permits site-defined `Z`-segments; a
+ * - **`unknown-zsegment`** → `HL7_UNKNOWN_SEGMENT`. HL7 v2.x §2.5 permits site-defined `Z`-segments; a
  *   receiver with no profile flags them. `@cosyte/hl7`'s public imaging/PACS profiles (`visage`,
  *   `philips`, `va`: each grounded in a downloadable vendor/federal interface spec) declare `ZDS`, so a
- *   `defineProfile` that claims the segment **suppresses** the warning.
- * - **`unknown-escape`** → `UNKNOWN_ESCAPE_SEQUENCE`. HL7 v2.x §2.7 escaping: a locally-defined
+ *   `defineHl7Profile` that claims the segment **suppresses** the warning.
+ * - **`unknown-escape`** → `HL7_UNKNOWN_ESCAPE_SEQUENCE`. HL7 v2.x §2.7 escaping: a locally-defined
  *   `\Z..\` escape is preserved verbatim and flagged. HL7 v2 has no re-badge mechanism, so this is a
  *   `"bare"` quirk (no built-in profile downgrades it).
  *
@@ -20,6 +20,7 @@
  * @module
  */
 
+import type * as Hl7 from "@cosyte/hl7";
 import type { Hl7Message, Profile } from "@cosyte/hl7";
 
 import { createRng } from "../rng/rng.js";
@@ -31,6 +32,7 @@ import {
   profileTolerated,
   validateProfileQuirks,
   assertIntendedWarnings,
+  codesOnLine,
   type QuirkDescriptor,
   type QuirkArtifact,
   type QuirkRoundTripResult,
@@ -59,7 +61,7 @@ export const HL7_QUIRKS: Readonly<Record<Hl7QuirkName, QuirkDescriptor>> = Objec
   "unknown-zsegment": Object.freeze({
     name: "unknown-zsegment",
     format: "hl7v2",
-    intendedWarnings: Object.freeze(["UNKNOWN_SEGMENT"]),
+    intendedWarnings: Object.freeze(["HL7_UNKNOWN_SEGMENT"]),
     grounding:
       "HL7 v2.x §2.5 site-defined Z-segments; grounded on @cosyte/hl7's public imaging/PACS profiles " +
       "(Visage 7 / Philips Vue PACS / VA Radiology interface specs) which declare the ZDS segment.",
@@ -69,7 +71,7 @@ export const HL7_QUIRKS: Readonly<Record<Hl7QuirkName, QuirkDescriptor>> = Objec
   "unknown-escape": Object.freeze({
     name: "unknown-escape",
     format: "hl7v2",
-    intendedWarnings: Object.freeze(["UNKNOWN_ESCAPE_SEQUENCE"]),
+    intendedWarnings: Object.freeze(["HL7_UNKNOWN_ESCAPE_SEQUENCE"]),
     grounding:
       "HL7 v2.x §2.7 escaping: a locally-defined \\Z..\\ escape is preserved verbatim and flagged. " +
       "HL7 v2 has no profile re-badge, so no built-in profile downgrades it.",
@@ -77,9 +79,56 @@ export const HL7_QUIRKS: Readonly<Record<Hl7QuirkName, QuirkDescriptor>> = Objec
   }),
 });
 
-/** The tolerating HL7 profile object for a quirk (only the `unknown-zsegment` quirk has one). */
-function toleratingProfile(quirk: Hl7QuirkName): Profile | undefined {
-  return quirk === "unknown-zsegment" ? hl7Peer().profiles.visage : undefined;
+/** The `@cosyte/hl7` exports this module reads that the 0.1 line names differently. */
+type Hl7AcrossLines = Partial<Pick<typeof Hl7, "hl7Profiles" | "HL7_WARNING_CODES">> &
+  Pick<typeof Hl7, "profiles">;
+
+/**
+ * The built-in profiles of a loaded `@cosyte/hl7`: `hl7Profiles` on its 0.2 line, and on 0.1, which
+ * has no `hl7Profiles`, the `profiles` export that 0.2 deprecates.
+ *
+ * @param hl7 - The loaded `@cosyte/hl7`.
+ * @returns Its built-in profiles, keyed by name.
+ * @example
+ * ```ts
+ * builtInProfiles(hl7Peer()).visage;
+ * ```
+ * @internal
+ */
+export function builtInProfiles(hl7: Hl7AcrossLines): typeof Hl7.hl7Profiles {
+  return hl7.hl7Profiles ?? hl7.profiles;
+}
+
+/**
+ * The built-in profile that tolerates a quirk, with its name, or `undefined` for a quirk no built-in
+ * profile tolerates (only `unknown-zsegment` has one, `visage`).
+ */
+function toleratingProfile(
+  descriptor: QuirkDescriptor,
+): { readonly name: string; readonly profile: Profile } | undefined {
+  return descriptor.toleratingProfile === "visage"
+    ? { name: descriptor.toleratingProfile, profile: builtInProfiles(hl7Peer()).visage }
+    : undefined;
+}
+
+/**
+ * A quirk's intended codes as a loaded `@cosyte/hl7` spells them: its 0.1 line has no
+ * `HL7_WARNING_CODES` and no `HL7_` prefix on a code.
+ *
+ * @param hl7 - The loaded `@cosyte/hl7`.
+ * @param descriptor - The quirk.
+ * @returns The quirk's intended codes on that line.
+ * @example
+ * ```ts
+ * intendedOnLine(hl7Peer(), HL7_QUIRKS["unknown-zsegment"]); // ["HL7_UNKNOWN_SEGMENT"] on 0.2
+ * ```
+ * @internal
+ */
+export function intendedOnLine(
+  hl7: Partial<Pick<typeof Hl7, "HL7_WARNING_CODES">>,
+  descriptor: QuirkDescriptor,
+): readonly string[] {
+  return codesOnLine(descriptor.intendedWarnings, "HL7_", hl7.HL7_WARNING_CODES !== undefined);
 }
 
 /** Split a serialized HL7 message into non-empty segment lines (tolerating any newline convention). */
@@ -152,7 +201,7 @@ function baseMessage(kind: Hl7QuirkKind, seed: number): Hl7Message {
  * ```ts
  * import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
  * const artifact = generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" });
- * hl7QuirkRoundTrip(artifact).intendedWarningHeld; // true, exactly UNKNOWN_SEGMENT
+ * hl7QuirkRoundTrip(artifact).intendedWarningHeld; // true, exactly HL7_UNKNOWN_SEGMENT
  * ```
  */
 export function generateHl7Quirk(options: GenerateHl7QuirkOptions): QuirkArtifact {
@@ -160,9 +209,10 @@ export function generateHl7Quirk(options: GenerateHl7QuirkOptions): QuirkArtifac
   const kind = resolveKind(ALL_QUIRK_KINDS, options.kind ?? "ORU^R01");
   const descriptor = resolveQuirk(HL7_QUIRKS, "hl7v2", options.quirk);
   const content = applyQuirk(options.quirk, baseMessage(kind, seed).toString());
+  const intendedWarnings = intendedOnLine(hl7Peer(), descriptor);
   // Self-check the intended-warning contract at generation time, never emit a mislabeled fixture.
   assertIntendedWarnings(
-    descriptor.intendedWarnings,
+    intendedWarnings,
     hl7Peer()
       .parseHL7(content)
       .warnings.map((w) => String(w.code)),
@@ -172,7 +222,7 @@ export function generateHl7Quirk(options: GenerateHl7QuirkOptions): QuirkArtifac
     quirk: descriptor.name,
     kind,
     content,
-    intendedWarnings: descriptor.intendedWarnings,
+    intendedWarnings,
   });
 }
 
@@ -187,7 +237,7 @@ export function generateHl7Quirk(options: GenerateHl7QuirkOptions): QuirkArtifac
  * ```ts
  * import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
  * const rt = hl7QuirkRoundTrip(generateHl7Quirk({ seed: 1, quirk: "unknown-zsegment" }));
- * rt.withProfile?.tolerated; // true, the `visage` profile suppresses UNKNOWN_SEGMENT
+ * rt.withProfile?.tolerated; // true, the `visage` profile suppresses HL7_UNKNOWN_SEGMENT
  * ```
  */
 export function hl7QuirkRoundTrip(artifact: QuirkArtifact): QuirkRoundTripResult {
@@ -196,14 +246,14 @@ export function hl7QuirkRoundTrip(artifact: QuirkArtifact): QuirkRoundTripResult
   const bare = hl7Peer()
     .parseHL7(artifact.content)
     .warnings.map((w) => String(w.code));
-  const profile = toleratingProfile(quirk);
+  const tolerating = toleratingProfile(descriptor);
   const withProfile =
-    profile !== undefined && descriptor.toleratingProfile !== undefined
+    tolerating !== undefined
       ? {
-          profileName: descriptor.toleratingProfile,
+          profileName: tolerating.name,
           disposition: descriptor.disposition,
           warnings: hl7Peer()
-            .parseHL7(artifact.content, profile)
+            .parseHL7(artifact.content, tolerating.profile)
             .warnings.map((w) => String(w.code)),
           tolerated: false,
         }

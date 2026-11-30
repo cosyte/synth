@@ -114,8 +114,8 @@ import { generateHl7Quirk } from "@cosyte/synth/hl7";
 const fixture = generateHl7Quirk({ seed: 12345, quirk: "unknown-zsegment" });
 const msg = parseHL7(fixture.content);
 
-fixture.intendedWarnings; // => ["UNKNOWN_SEGMENT"]
-msg.warnings.map((w) => w.code); // => ["UNKNOWN_SEGMENT"]
+fixture.intendedWarnings; // => ["HL7_UNKNOWN_SEGMENT"]
+msg.warnings.map((w) => w.code); // => ["HL7_UNKNOWN_SEGMENT"]
 msg.get("MSH.9.1"); // => "ORU"
 ```
 

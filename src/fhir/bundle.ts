@@ -382,7 +382,7 @@ export function fhirCorpus(options: FhirCorpusOptions): Corpus {
     const kind = kinds[i % kinds.length] as FhirResourceKind;
     const rt = fhirCorpusArtifact(generateKind(kind, seedStream.nextUint32()), verify);
     // The artifact records the findings that break spec-cleanliness: validator **errors** (empty ⇒
-    // spec-clean). Advisory warnings a legal resource may carry (e.g. `REFERENCE_UNRESOLVED` on a
+    // spec-clean). Advisory warnings a legal resource may carry (e.g. `FHIR_REFERENCE_UNRESOLVED` on a
     // collection Bundle's external reference, or the base `dom-6` narrative best-practice) are not
     // spec-cleanliness violations and are excluded here; a caller wanting the full picture calls
     // `roundTrip` directly (it exposes both `errors` and `warnings`).

@@ -175,9 +175,9 @@ describe("synthetic-safety gate, the animal subject (must be ZERO)", () => {
         const msg = parseHL7(content);
 
         // PID-3: the record number under the synthetic authority, then a test-range microchip.
-        expect(msg.get("PID.3[0].4")).toBe(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId);
         expect(msg.get("PID.3[1].4")).toBe(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId);
-        const chip = msg.get("PID.3[1].1") ?? "";
+        expect(msg.get("PID.3[2].4")).toBe(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId);
+        const chip = msg.get("PID.3[2].1") ?? "";
         expect(isSyntheticMicrochip(chip), `microchip ${chip}`).toBe(true);
 
         // PID-5: an owner family name from the pool, a pet name from the pet pool.

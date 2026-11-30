@@ -617,7 +617,7 @@ The serialized FHIR JSON text (the parser's own conservative emit).
 > `readonly` **errors**: readonly `string`[]
 
 The validation issue codes at `error`/`fatal` severity (empty ⇒ valid). `information`/`warning`
-findings (e.g. `MUST_SUPPORT_ABSENT`, `INVARIANT_UNCHECKED`, base `dom-6`) are advisory and are
+findings (e.g. `FHIR_MUST_SUPPORT_ABSENT`, `FHIR_INVARIANT_UNCHECKED`, base `dom-6`) are advisory and are
 excluded here: they never make a resource invalid.
 
 ##### specClean

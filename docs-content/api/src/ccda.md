@@ -422,7 +422,7 @@ ccdaQuirkCorpus({ seed: 42 }).manifest.quirks; // the applied quirk names
 
 Round-trip a C-CDA quirk artifact through `@cosyte/ccda` and report the intended-warning verdict: a bare
 parse must produce **exactly** the intended code, and the matching public profile
-must re-badge it to `PROFILE_QUIRK_APPLIED`.
+must re-badge it to `CCDA_PROFILE_QUIRK_APPLIED`.
 
 #### Parameters
 
@@ -543,7 +543,7 @@ Error if the base document does not contain the structural anchor the quirk targ
 ```ts
 import { generateCcdaQuirk, ccdaQuirkRoundTrip } from "@cosyte/synth/ccda";
 const rt = ccdaQuirkRoundTrip(generateCcdaQuirk({ seed: 1, quirk: "deprecated-loinc" }));
-rt.withProfile?.tolerated; // true, `smartScorecard` re-badges DEPRECATED_LOINC
+rt.withProfile?.tolerated; // true, `smartScorecard` re-badges CCDA_DEPRECATED_LOINC
 ```
 
 ***

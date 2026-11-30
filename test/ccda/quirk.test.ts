@@ -1,14 +1,15 @@
 /**
  * C-CDA **quirk generation** tests. The intended-warning contract: every quirk
  * fixture bare-parses to **exactly** the intended `@cosyte/ccda` warning code, and the matching public
- * profile **re-badges** it to `PROFILE_QUIRK_APPLIED`. Plus seed-determinism, the fail-closed
+ * profile **re-badges** it to `CCDA_PROFILE_QUIRK_APPLIED`. Plus seed-determinism, the fail-closed
  * `SYNTH_UNSUPPORTED_QUIRK`, and that a quirk never disturbs the synthetic identity.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
+import * as ccda from "@cosyte/ccda";
 
 import {
   generateCcdaQuirk,
@@ -20,7 +21,8 @@ import {
   type CcdaQuirkName,
   type CcdaDocumentType,
 } from "../../src/ccda/index.js";
-import { PROFILE_QUIRK_APPLIED, SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
+import { intendedOnLine } from "../../src/ccda/quirk.js";
+import { SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
 import { checkProperty, propertyTimeout } from "../_helpers/property.js";
 
 const QUIRKS = Object.keys(CCDA_QUIRKS) as CcdaQuirkName[];
@@ -28,14 +30,54 @@ const DOC_TYPES: readonly CcdaDocumentType[] = ["ccd", "referralNote"];
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const FIXTURES = join(__dirname, "..", "fixtures", "ccda", "quirk");
 
+describe("intendedOnLine on either @cosyte/ccda release line", () => {
+  const loinc = CCDA_QUIRKS["deprecated-loinc"];
+
+  it("keeps the CCDA_ prefix for a 0.2 module", () => {
+    expect(intendedOnLine(ccda, loinc)).toEqual(["CCDA_DEPRECATED_LOINC"]);
+  });
+
+  it("takes the CCDA_ prefix off for a 0.1 module, which has no CCDA_WARNING_CODES", () => {
+    expect(intendedOnLine({}, loinc)).toEqual(["DEPRECATED_LOINC"]);
+  });
+});
+
+describe("the C-CDA quirk registry as the module loads it", () => {
+  it("names each quirk's prefixed code, profile, and disposition", async () => {
+    vi.resetModules();
+    const fresh = await import("../../src/ccda/quirk.js");
+    expect(fresh.CCDA_QUIRKS["template-extension-absent"]).toMatchObject({
+      name: "template-extension-absent",
+      format: "ccda",
+      intendedWarnings: ["CCDA_TEMPLATE_EXTENSION_ABSENT"],
+      toleratingProfile: "legacyR11",
+      disposition: "rebadged",
+    });
+    expect(fresh.CCDA_QUIRKS["deprecated-loinc"]).toMatchObject({
+      name: "deprecated-loinc",
+      format: "ccda",
+      intendedWarnings: ["CCDA_DEPRECATED_LOINC"],
+      toleratingProfile: "smartScorecard",
+      disposition: "rebadged",
+    });
+    expect(fresh.CCDA_QUIRKS["deprecated-code-system"]).toMatchObject({
+      name: "deprecated-code-system",
+      format: "ccda",
+      intendedWarnings: ["CCDA_DEPRECATED_CODE_SYSTEM"],
+      toleratingProfile: "smartScorecard",
+      disposition: "rebadged",
+    });
+  });
+});
+
 describe("C-CDA quirk registry", () => {
   it("targets the expected codes", () => {
     expect(CCDA_QUIRKS["template-extension-absent"].intendedWarnings).toEqual([
-      "TEMPLATE_EXTENSION_ABSENT",
+      "CCDA_TEMPLATE_EXTENSION_ABSENT",
     ]);
-    expect(CCDA_QUIRKS["deprecated-loinc"].intendedWarnings).toEqual(["DEPRECATED_LOINC"]);
+    expect(CCDA_QUIRKS["deprecated-loinc"].intendedWarnings).toEqual(["CCDA_DEPRECATED_LOINC"]);
     expect(CCDA_QUIRKS["deprecated-code-system"].intendedWarnings).toEqual([
-      "DEPRECATED_CODE_SYSTEM",
+      "CCDA_DEPRECATED_CODE_SYSTEM",
     ]);
   });
   it("each quirk names a tolerating public profile", () => {
@@ -73,7 +115,7 @@ describe("C-CDA quirk registry", () => {
 // and cutting cases to fit a clock weakens a correctness gate to fix a scheduling problem.
 describe("C-CDA intended-warning contract (mandatory)", () => {
   it(
-    "every quirk, every seed → exactly the intended warning (bare) and PROFILE_QUIRK_APPLIED (profiled)",
+    "every quirk, every seed → exactly the intended warning (bare) and CCDA_PROFILE_QUIRK_APPLIED (profiled)",
     () => {
       checkProperty(
         fc.property(seed(), fc.constantFrom(...QUIRKS), (s, quirk) => {
@@ -82,7 +124,7 @@ describe("C-CDA intended-warning contract (mandatory)", () => {
             true,
           );
           expect(rt.withProfile?.tolerated, `${quirk}@${s}: profiled`).toBe(true);
-          expect(rt.withProfile?.warnings).toContain(PROFILE_QUIRK_APPLIED);
+          expect(rt.withProfile?.warnings).toContain("CCDA_PROFILE_QUIRK_APPLIED");
         }),
       );
     },

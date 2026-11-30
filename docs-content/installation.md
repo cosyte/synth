@@ -39,9 +39,8 @@ Importing a subpath loads no parser: each is loaded the first time a generator n
 of the `deid` subpath needs `@cosyte/deid` and the parser of its own format, so install those for
 the loops you call: `hl7DeidLoop` needs `@cosyte/hl7`, `fhirDeidLoop` `@cosyte/fhir`,
 `ccdaDeidLoop` `@cosyte/ccda`, `x12DeidLoop` `@cosyte/x12`, and `ncpdpTelecomDeidLoop`
-`@cosyte/ncpdp`. The table's row is what all five loops need together. `@cosyte/x12`,
-`@cosyte/ncpdp`, `@cosyte/astm`, and `@cosyte/deid` are each declared for both their 0.1 and 0.2
-release lines, and `@cosyte/hl7`, `@cosyte/fhir`, and `@cosyte/ccda` at `^0.1`.
+`@cosyte/ncpdp`. The table's row is what all five loops need together. Every parser and
+`@cosyte/deid` is declared for both its 0.1 and 0.2 release lines.
 
 Under Bun, a project with no `node_modules` folder works differently: Bun installs a package it
 cannot find while the program runs, so a missing parser is downloaded and loaded rather than

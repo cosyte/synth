@@ -13,7 +13,13 @@ import type { Hl7Message } from "@cosyte/hl7";
 import { createRng } from "../rng/rng.js";
 
 import { componentsField } from "./field.js";
-import { mshScaffold, patientIdentity, pidSegment, seededTimestamp } from "./common.js";
+import {
+  appendSegment,
+  mshScaffold,
+  patientIdentity,
+  pidSegment,
+  seededTimestamp,
+} from "./common.js";
 import { EXAMPLE_ORDER_SERVICES } from "./example-codes.js";
 
 /** Options for {@link generateOml}. */
@@ -42,15 +48,15 @@ export function generateOml(options: GenerateOmlOptions = {}): Hl7Message {
   const seed = options.seed ?? 0;
   const rng = createRng(seed);
 
-  const { message } = mshScaffold(rng, "OML^O21^OML_O21");
-  message.addSegment("PID", pidSegment(patientIdentity(rng)));
+  let { message } = mshScaffold(rng, "OML^O21^OML_O21");
+  message = appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
 
   const service = rng.pick(EXAMPLE_ORDER_SERVICES);
   const placer = rng.digits(8);
   const filler = rng.digits(8);
   const orderedAt = seededTimestamp(rng);
 
-  message.addSegment("ORC", [
+  message = appendSegment(message, "ORC", [
     "NW", // ORC-1 order control (new order)
     placer, // ORC-2 placer order number
     filler, // ORC-3 filler order number
@@ -58,7 +64,7 @@ export function generateOml(options: GenerateOmlOptions = {}): Hl7Message {
     orderedAt, // ORC-9 date/time of transaction
   ]);
 
-  message.addSegment("OBR", [
+  message = appendSegment(message, "OBR", [
     "1", // OBR-1 set id
     placer, // OBR-2 placer order number (matches ORC)
     filler, // OBR-3 filler order number (matches ORC)

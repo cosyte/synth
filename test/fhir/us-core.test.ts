@@ -6,8 +6,8 @@
  * `error`/`fatal` findings** against the profile snapshot. The grounding is firsthand: the profiles
  * here are the IG's own artifacts, not a summary.
  *
- * The real profiles carry FHIRPath invariants and must-support obligations; `MUST_SUPPORT_ABSENT`,
- * `INVARIANT_UNCHECKED`, and base `dom-*` best-practice findings are advisory (information/warning) and
+ * The real profiles carry FHIRPath invariants and must-support obligations; `FHIR_MUST_SUPPORT_ABSENT`,
+ * `FHIR_INVARIANT_UNCHECKED`, and base `dom-*` best-practice findings are advisory (information/warning) and
  * never fail conformance, only an `error` does (the false-spec-clean head).
  *
  * **The graded set is driven by the coverage surface, not by a list kept here.** The last describe in
@@ -48,7 +48,7 @@ const SD_DIR = join(HERE, "..", "us-core-profiles");
 const sdPath = (file: string): string => join(SD_DIR, `${file}.json`);
 
 function loadSD(file: string): StructureDefinition {
-  const { resource } = parseResource(readFileSync(sdPath(file), "utf8"));
+  const resource = parseResource(readFileSync(sdPath(file), "utf8"));
   const sd = loadStructureDefinition(resource);
   if (sd === undefined) throw new Error(`could not load StructureDefinition ${file}`);
   return sd;

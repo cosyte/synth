@@ -13,6 +13,7 @@
  * @module
  */
 
+import type * as Fhir from "@cosyte/fhir";
 import type { FhirComplex, StructureDefinition } from "@cosyte/fhir";
 import { fhirPeer } from "../peers.js";
 import { UNCHECKED, type CheckedArtifact } from "../corpus.js";
@@ -32,7 +33,7 @@ export interface RoundTripResult {
   readonly content: string;
   /**
    * The validation issue codes at `error`/`fatal` severity (empty ⇒ valid). `information`/`warning`
-   * findings (e.g. `MUST_SUPPORT_ABSENT`, `INVARIANT_UNCHECKED`, base `dom-6`) are advisory and are
+   * findings (e.g. `FHIR_MUST_SUPPORT_ABSENT`, `FHIR_INVARIANT_UNCHECKED`, base `dom-6`) are advisory and are
    * excluded here: they never make a resource invalid.
    */
   readonly errors: readonly string[];
@@ -44,6 +45,28 @@ export interface RoundTripResult {
   readonly valid: boolean;
   /** `true` iff the artifact is spec-clean: **valid** (zero errors) **and** byte-stable. */
   readonly specClean: boolean;
+}
+
+/**
+ * Read FHIR JSON text back into a resource model. `@cosyte/fhir` 0.2 returns the resource itself;
+ * its 0.1 line, which has no `FHIR_WARNING_CODES`, returns `{ resource, issues }`.
+ *
+ * @param fhir - The loaded `@cosyte/fhir`.
+ * @param content - The FHIR JSON text.
+ * @returns The parsed resource.
+ * @example
+ * ```ts
+ * readBack(fhirPeer(), '{"resourceType":"Patient"}');
+ * ```
+ * @internal
+ */
+export function readBack(
+  fhir: Pick<typeof Fhir, "parseResource"> & Partial<Pick<typeof Fhir, "FHIR_WARNING_CODES">>,
+  content: string,
+): FhirComplex {
+  const parsed = fhir.parseResource(content);
+  if (fhir.FHIR_WARNING_CODES !== undefined) return parsed;
+  return (parsed as unknown as { readonly resource: FhirComplex }).resource;
 }
 
 /**
@@ -62,7 +85,7 @@ export interface RoundTripResult {
  */
 export function roundTrip(resource: FhirComplex, options: RoundTripOptions = {}): RoundTripResult {
   const content = fhirPeer().serializeResource(resource);
-  const { resource: reparsed } = fhirPeer().parseResource(content);
+  const reparsed = readBack(fhirPeer(), content);
   const byteStable = fhirPeer().serializeResource(reparsed) === content;
   const result = fhirPeer().validateResource(
     reparsed,
@@ -98,7 +121,7 @@ export function roundTrip(resource: FhirComplex, options: RoundTripOptions = {})
 export function fhirCorpusArtifact(resource: FhirComplex, verify: boolean): CheckedArtifact {
   const content = fhirPeer().serializeResource(resource);
   if (!verify) return { content, warnings: UNCHECKED };
-  const { resource: reparsed } = fhirPeer().parseResource(content);
+  const reparsed = readBack(fhirPeer(), content);
   const warnings = fhirPeer()
     .validateResource(reparsed, { mode: "strict" })
     .issues.filter((i) => i.severity === "error" || i.severity === "fatal")

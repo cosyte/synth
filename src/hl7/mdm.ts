@@ -13,7 +13,7 @@ import type { Hl7Message } from "@cosyte/hl7";
 import { createRng } from "../rng/rng.js";
 
 import { componentsField } from "./field.js";
-import { mshScaffold, patientIdentity, pidSegment } from "./common.js";
+import { appendSegment, mshScaffold, patientIdentity, pidSegment } from "./common.js";
 
 /**
  * The `TXA-2` document types drawn from (HL7 table 0270): consultation, discharge summary, history and
@@ -55,14 +55,15 @@ export function generateMdm(options: GenerateMdmOptions = {}): Hl7Message {
   const seed = options.seed ?? 0;
   const rng = createRng(seed);
 
-  const { message, timestamp } = mshScaffold(rng, "MDM^T02^MDM_T02");
-  message.addSegment("EVN", ["T02", timestamp]);
-  message.addSegment("PID", pidSegment(patientIdentity(rng)));
-  message.addSegment("PV1", ["1", rng.pick(["I", "O", "E"] as const)]);
+  const { message: scaffolded, timestamp } = mshScaffold(rng, "MDM^T02^MDM_T02");
+  let message = scaffolded;
+  message = appendSegment(message, "EVN", ["T02", timestamp]);
+  message = appendSegment(message, "PID", pidSegment(patientIdentity(rng)));
+  message = appendSegment(message, "PV1", ["1", rng.pick(["I", "O", "E"] as const)]);
 
   const documentType = rng.pick(DOCUMENT_TYPES);
   const documentNumber = `SYNTHDOC${rng.digits(10)}`;
-  message.addSegment("TXA", [
+  message = appendSegment(message, "TXA", [
     "1", // TXA-1 set id
     documentType, // TXA-2 document type
     "TX", // TXA-3 document content presentation (text)
@@ -75,7 +76,7 @@ export function generateMdm(options: GenerateMdmOptions = {}): Hl7Message {
 
   const lines = rng.int(1, 3);
   for (let i = 1; i <= lines; i += 1) {
-    message.addSegment("OBX", [
+    message = appendSegment(message, "OBX", [
       String(i), // OBX-1 set id
       "TX", // OBX-2 value type
       componentsField(["SYNTHNOTE", "Synthetic note", "99SYN"]), // OBX-3 observation id (local)

@@ -80,13 +80,13 @@ describe("the animal subject on ADT and ORU", () => {
           expect(SYNTHETIC_PET_NAMES, label).toContain(msg.get("PID.5.2"));
 
           // PID-3: the record number first, then the microchip with its own identifier type.
-          expect(msg.get("PID.3[0].4"), label).toBe(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId);
-          expect(msg.get("PID.3[0].5"), label).toBe("MR");
-          const chip = msg.get("PID.3[1].1") ?? "";
+          expect(msg.get("PID.3[1].4"), label).toBe(SYNTHETIC_ASSIGNING_AUTHORITY.namespaceId);
+          expect(msg.get("PID.3[1].5"), label).toBe("MR");
+          const chip = msg.get("PID.3[2].1") ?? "";
           expect(chip, label).toMatch(/^\d{15}$/);
           expect(chip.startsWith(MICROCHIP_TEST_PREFIX), label).toBe(true);
           expect(isSyntheticMicrochip(chip), label).toBe(true);
-          expect(msg.get("PID.3[1].5"), label).toBe("MCN");
+          expect(msg.get("PID.3[2].5"), label).toBe("MCN");
 
           // PID-35 species and PID-36 breed: text under the local code system, from the list.
           const speciesCode = msg.get("PID.35.1");
