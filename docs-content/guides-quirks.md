@@ -24,32 +24,43 @@ A quirk changes the shape of a message, never where its values come from, so a q
 synthetic as any other. Quirks ship for HL7 v2, C-CDA, and ASTM; the
 [quirk catalog](./quirk-catalog.md) lists every one.
 
+The codes on this page are the ones the 0.2 lines of `@cosyte/hl7` and `@cosyte/ccda` raise. Their
+0.1 lines, which `@cosyte/synth` also accepts, spell each code without the `HL7_` or `CCDA_` prefix,
+and a quirk fixture's `intendedWarnings` holds the code as the installed line spells it. So the HL7 v2
+and C-CDA samples below compare the parse with `intendedWarnings` and show each line's code in a
+comment: they hold on either line.
+
 ## HL7 v2: a vendor Z segment
 
 A site-defined `Z` segment is the usual HL7 v2 quirk. A parse with no profile flags it
-`HL7_UNKNOWN_SEGMENT`; a profile that declares the segment suppresses it. Here that is
+`HL7_UNKNOWN_SEGMENT` (`UNKNOWN_SEGMENT` on the 0.1 line); a profile that declares the segment suppresses it. Here that is
 `@cosyte/hl7`'s public `visage` imaging profile, which declares `ZDS`:
 
 ```ts runnable
 import { generateHl7Quirk, hl7QuirkRoundTrip } from "@cosyte/synth/hl7";
 
-const rt = hl7QuirkRoundTrip(generateHl7Quirk({ seed: 12345, quirk: "unknown-zsegment" }));
-rt.warnings; // => ["HL7_UNKNOWN_SEGMENT"]
+const fixture = generateHl7Quirk({ seed: 12345, quirk: "unknown-zsegment" });
+const rt = hl7QuirkRoundTrip(fixture);
+fixture.intendedWarnings; // ["HL7_UNKNOWN_SEGMENT"] on the 0.2 line, ["UNKNOWN_SEGMENT"] on 0.1
+rt.warnings; // => fixture.intendedWarnings
 rt.intendedWarningHeld; // => true
 rt.withProfile?.tolerated; // => true
 ```
 
 ## C-CDA: a deprecated LOINC code
 
-C-CDA profiles re-badge a tolerated deviation to `CCDA_PROFILE_QUIRK_APPLIED`. A deprecated result
-LOINC code raises `CCDA_DEPRECATED_LOINC`, and `@cosyte/ccda`'s public `smartScorecard` profile re-badges it:
+C-CDA profiles re-badge a tolerated deviation to `CCDA_PROFILE_QUIRK_APPLIED`
+(`PROFILE_QUIRK_APPLIED` on the 0.1 line). A deprecated result LOINC code raises
+`CCDA_DEPRECATED_LOINC` (`DEPRECATED_LOINC` on the 0.1 line), and `@cosyte/ccda`'s public `smartScorecard` profile re-badges it:
 
 ```ts runnable
 import { generateCcdaQuirk, ccdaQuirkRoundTrip } from "@cosyte/synth/ccda";
 
-const rt = ccdaQuirkRoundTrip(generateCcdaQuirk({ seed: 12345, quirk: "deprecated-loinc" }));
-rt.warnings; // => ["CCDA_DEPRECATED_LOINC"]
-rt.withProfile?.warnings; // => ["CCDA_PROFILE_QUIRK_APPLIED"]
+const fixture = generateCcdaQuirk({ seed: 12345, quirk: "deprecated-loinc" });
+const rt = ccdaQuirkRoundTrip(fixture);
+fixture.intendedWarnings; // ["CCDA_DEPRECATED_LOINC"] on the 0.2 line, ["DEPRECATED_LOINC"] on 0.1
+rt.warnings; // => fixture.intendedWarnings
+rt.withProfile?.warnings; // ["CCDA_PROFILE_QUIRK_APPLIED"] on the 0.2 line, ["PROFILE_QUIRK_APPLIED"] on 0.1
 rt.withProfile?.tolerated; // => true
 ```
 

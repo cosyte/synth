@@ -102,7 +102,9 @@ The bytes come from `@cosyte/ccda`'s serializer, so pin the versions of `@cosyte
 Documents from older systems carry codes that have since been retired. `generateCcdaQuirk` puts a
 deprecated LOINC code in an otherwise clean document, and checks before it returns that
 `@cosyte/ccda` raises exactly the warning the quirk is meant to cause. Your code should still read
-the document, and the parser should flag the code:
+the document, and the parser should flag the code. The 0.2 line of `@cosyte/ccda` names the code
+`CCDA_DEPRECATED_LOINC` and its 0.1 line `DEPRECATED_LOINC`; `intendedWarnings` holds the code as the
+installed line spells it, so the sample holds on either line:
 
 ```ts runnable
 import { parseCcda } from "@cosyte/ccda";
@@ -111,8 +113,8 @@ import { generateCcdaQuirk } from "@cosyte/synth/ccda";
 const fixture = generateCcdaQuirk({ seed: 12345, quirk: "deprecated-loinc" });
 const doc = parseCcda(fixture.content);
 
-fixture.intendedWarnings; // => ["CCDA_DEPRECATED_LOINC"]
-doc.warnings.map((w) => w.code); // => ["CCDA_DEPRECATED_LOINC"]
+fixture.intendedWarnings; // ["CCDA_DEPRECATED_LOINC"] on the 0.2 line, ["DEPRECATED_LOINC"] on 0.1
+doc.warnings.map((w) => w.code); // => fixture.intendedWarnings
 doc.documentType; // => "ccd"
 ```
 

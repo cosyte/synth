@@ -105,7 +105,10 @@ covers writing a fixture to disk and checking it later.
 
 Real feeds carry site-defined `Z` segments. `generateHl7Quirk` adds one to an otherwise clean
 message, and checks before it returns that `@cosyte/hl7` raises exactly the warning the quirk is
-meant to cause. Your code should still read the message, and the parser should flag the segment:
+meant to cause. Your code should still read the message, and the parser should flag the segment.
+The 0.2 line of `@cosyte/hl7` names the code `HL7_UNKNOWN_SEGMENT` and its 0.1 line
+`UNKNOWN_SEGMENT`; `intendedWarnings` holds the code as the installed line spells it, so the sample
+holds on either line:
 
 ```ts runnable
 import { parseHL7 } from "@cosyte/hl7";
@@ -114,8 +117,8 @@ import { generateHl7Quirk } from "@cosyte/synth/hl7";
 const fixture = generateHl7Quirk({ seed: 12345, quirk: "unknown-zsegment" });
 const msg = parseHL7(fixture.content);
 
-fixture.intendedWarnings; // => ["HL7_UNKNOWN_SEGMENT"]
-msg.warnings.map((w) => w.code); // => ["HL7_UNKNOWN_SEGMENT"]
+fixture.intendedWarnings; // ["HL7_UNKNOWN_SEGMENT"] on the 0.2 line, ["UNKNOWN_SEGMENT"] on 0.1
+msg.warnings.map((w) => w.code); // => fixture.intendedWarnings
 msg.get("MSH.9.1"); // => "ORU"
 ```
 
