@@ -1063,7 +1063,7 @@ RFC 5737 IPv4 documentation (TEST-NET) `/24` network prefixes.
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.15"`
+> `const` **VERSION**: `string` = `"0.1.14"`
 
 Library version string, equal to this package's published `package.json#version`.
 
