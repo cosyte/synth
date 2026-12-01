@@ -10,7 +10,8 @@ description: "Every vendor quirk @cosyte/synth generates, by format: the warning
 Every quirk below changes the structure of an otherwise clean fixture so that a parse with no
 profile raises exactly the listed warning code. Where a built-in, public parser profile claims the
 deviation, a parse under that profile either drops the warning (suppressed) or replaces it with
-`CCDA_PROFILE_QUIRK_APPLIED` in C-CDA or `PROFILE_QUIRK_APPLIED` in ASTM (re-badged). A quirk with
+`CCDA_PROFILE_QUIRK_APPLIED` in C-CDA or `ASTM_PROFILE_QUIRK_APPLIED` in ASTM (re-badged;
+`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3). A quirk with
 no tolerating profile is bare.
 
 The codes are the ones the current release line of each parser raises. On the 0.1 line of

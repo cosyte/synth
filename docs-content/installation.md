@@ -40,7 +40,8 @@ of the `deid` subpath needs `@cosyte/deid` and the parser of its own format, so 
 the loops you call: `hl7DeidLoop` needs `@cosyte/hl7`, `fhirDeidLoop` `@cosyte/fhir`,
 `ccdaDeidLoop` `@cosyte/ccda`, `x12DeidLoop` `@cosyte/x12`, and `ncpdpTelecomDeidLoop`
 `@cosyte/ncpdp`. The table's row is what all five loops need together. Every parser and
-`@cosyte/deid` is declared for both its 0.1 and 0.2 release lines.
+`@cosyte/deid` is declared for both its 0.1 and 0.2 release lines, and `@cosyte/astm` for its 0.3
+line as well.
 
 Under Bun, a project with no `node_modules` folder works differently: Bun installs a package it
 cannot find while the program runs, so a missing parser is downloaded and loaded rather than

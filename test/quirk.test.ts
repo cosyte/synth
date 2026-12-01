@@ -85,17 +85,22 @@ describe("profileTolerated: suppressed vs rebadged vs bare", () => {
     expect(profileTolerated("rebadged", ["X"], ["X", PROFILE_QUIRK_APPLIED])).toBe(false);
     expect(profileTolerated("rebadged", ["X"], [])).toBe(false);
   });
-  it("rebadged ⇒ takes both spellings of the re-badge code as the module loads them", async () => {
+  it("rebadged ⇒ takes every spelling of the re-badge code as the module loads them", async () => {
     vi.resetModules();
     const fresh = await import("../src/quirk.js");
     expect(fresh.profileTolerated("rebadged", ["X"], ["PROFILE_QUIRK_APPLIED"])).toBe(true);
     expect(fresh.profileTolerated("rebadged", ["X"], ["CCDA_PROFILE_QUIRK_APPLIED"])).toBe(true);
+    expect(fresh.profileTolerated("rebadged", ["X"], ["ASTM_PROFILE_QUIRK_APPLIED"])).toBe(true);
     expect(fresh.profileTolerated("rebadged", ["X"], [""])).toBe(false);
   });
   it("rebadged ⇒ takes the C-CDA 0.2 spelling of the re-badge code as well", () => {
     expect(profileTolerated("rebadged", ["X"], ["CCDA_PROFILE_QUIRK_APPLIED"])).toBe(true);
     expect(profileTolerated("rebadged", ["X"], ["X", "CCDA_PROFILE_QUIRK_APPLIED"])).toBe(false);
     expect(profileTolerated("rebadged", ["X"], ["OTHER_PROFILE_QUIRK_APPLIED"])).toBe(false);
+  });
+  it("rebadged ⇒ takes the ASTM 0.3 spelling of the re-badge code as well", () => {
+    expect(profileTolerated("rebadged", ["X"], ["ASTM_PROFILE_QUIRK_APPLIED"])).toBe(true);
+    expect(profileTolerated("rebadged", ["X"], ["X", "ASTM_PROFILE_QUIRK_APPLIED"])).toBe(false);
   });
   it("bare ⇒ never tolerated by a built-in", () => {
     expect(profileTolerated("bare", ["X"], [])).toBe(false);

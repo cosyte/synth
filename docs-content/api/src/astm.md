@@ -590,7 +590,8 @@ astmQuirkCorpus({ seed: 42 }).manifest.quirks; // the applied quirk names
 
 Round-trip an ASTM quirk artifact through `@cosyte/astm` and report the intended-warning verdict: a bare
 parse must produce **exactly** the intended code, and, when a built-in public
-profile tolerates the quirk, the profiled parse must re-badge it to `PROFILE_QUIRK_APPLIED`.
+profile tolerates the quirk, the profiled parse must re-badge it to `ASTM_PROFILE_QUIRK_APPLIED`
+(`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3).
 
 #### Parameters
 
