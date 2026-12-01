@@ -16,8 +16,8 @@ parse with no profile raises exactly one intended warning code. The quirks are t
 parsers' own profile systems (`defineHl7Profile` in `@cosyte/hl7`, `defineCcdaProfile` in
 `@cosyte/ccda`, `defineAstmProfile` in `@cosyte/astm`) describe as tolerable. Where a built-in public
 profile claims the deviation, the round trip also parses under that profile and reports whether it
-was suppressed or re-badged (to `CCDA_PROFILE_QUIRK_APPLIED` in C-CDA, `PROFILE_QUIRK_APPLIED` in
-ASTM). Every quirk generator checks the intended warning before it returns, so it never hands you a
+was suppressed or re-badged (to `CCDA_PROFILE_QUIRK_APPLIED` in C-CDA, `ASTM_PROFILE_QUIRK_APPLIED`
+in ASTM, which spells it `PROFILE_QUIRK_APPLIED` before 0.3). Every quirk generator checks the intended warning before it returns, so it never hands you a
 fixture that does not raise it.
 
 A quirk changes the shape of a message, never where its values come from, so a quirk fixture is as

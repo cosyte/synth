@@ -24,8 +24,8 @@ importers:
         specifier: 2.31.0
         version: 2.31.0(@types/node@22.20.1)
       '@cosyte/astm':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@cosyte/bench':
         specifier: ^0.1.1
         version: 0.1.1
@@ -407,8 +407,8 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@cosyte/astm@0.2.0':
-    resolution: {integrity: sha512-8XjYK0KVOL86bAe0kg3BczV41t5C1fOAFB4bZUouREOhDFGh410nmir2i1xEZ+EVtJ/UQTnZRtA4QZ3gNws8cA==}
+  '@cosyte/astm@0.3.0':
+    resolution: {integrity: sha512-boBMRJykssvxlD2tT4Miq+VCY7BLwH4rDjcoRsAjklBZDC7y2KyNbatdYg7PDMnN2NbB3o6pkCmuZJcF7rrcBg==}
     engines: {node: '>=22.0.0'}
 
   '@cosyte/bench@0.1.1':
@@ -3336,7 +3336,7 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@cosyte/astm@0.2.0': {}
+  '@cosyte/astm@0.3.0': {}
 
   '@cosyte/bench@0.1.1': {}
 

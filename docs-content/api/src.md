@@ -376,7 +376,8 @@ The profile applied.
 
 `true` iff the profile handled the quirk as its disposition declares: `"suppressed"` ⇒ the intended
 code is gone; `"rebadged"` ⇒ the intended code is gone and the re-badge code is present
-(`PROFILE_QUIRK_APPLIED`, or `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2).
+(`PROFILE_QUIRK_APPLIED`, `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2, or
+`ASTM_PROFILE_QUIRK_APPLIED` from `@cosyte/astm` 0.3).
 
 ##### warnings
 
@@ -758,9 +759,9 @@ profile systems actually exhibit (verified firsthand against each parser):
 
 - `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineHl7Profile`
   `customSegments` claim suppresses `HL7_UNKNOWN_SEGMENT` for a declared Z-segment).
-- `"rebadged"`, the profile **downgrades** the warning to the value-free `PROFILE_QUIRK_APPLIED`
-  marker with `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile`
-  `profileQuirkApplied`).
+- `"rebadged"`, the profile **downgrades** the warning to the value-free re-badge marker
+  (`PROFILE_QUIRK_APPLIED`, `CCDA_PROFILE_QUIRK_APPLIED` or `ASTM_PROFILE_QUIRK_APPLIED`) with
+  `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile` `profileQuirkApplied`).
 - `"bare"`, no shipped profile tolerates it; the quirk targets a real coded leniency a consumer can
   tolerate via their own `defineHl7Profile`/`defineAstmProfile`, but no built-in re-badges it.
 
@@ -878,10 +879,11 @@ neither does this module.
 
 > `const` **PROFILE\_QUIRK\_APPLIED**: `"PROFILE_QUIRK_APPLIED"` = `"PROFILE_QUIRK_APPLIED"`
 
-The stable, value-free re-badge code the ASTM parser and the 0.1 line of the C-CDA parser emit when
-a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it `CCDA_PROFILE_QUIRK_APPLIED`,
-and [profileTolerated](#profiletolerated) accepts either. HL7 v2 has no equivalent (it suppresses instead: see
-[QuirkProfileDisposition](#quirkprofiledisposition)).
+The stable, value-free re-badge code the 0.1 and 0.2 lines of the ASTM parser and the 0.1 line of
+the C-CDA parser emit when a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it
+`CCDA_PROFILE_QUIRK_APPLIED` and the 0.3 line of `@cosyte/astm` `ASTM_PROFILE_QUIRK_APPLIED`, and
+[profileTolerated](#profiletolerated) accepts each of the three. HL7 v2 has no equivalent (it suppresses
+instead: see [QuirkProfileDisposition](#quirkprofiledisposition)).
 
 ***
 

@@ -264,7 +264,8 @@ under the built-in public profile that tolerates the quirk, and reports both.
 | `@cosyte/astm`  | `referenceCorpus` | `unknown-escape`                                   | re-badged  |
 
 Suppressed means the warning is dropped; re-badged means it is replaced by the parser's re-badge
-code, `CCDA_PROFILE_QUIRK_APPLIED` in C-CDA and `PROFILE_QUIRK_APPLIED` in ASTM.
+code, `CCDA_PROFILE_QUIRK_APPLIED` in C-CDA and `ASTM_PROFILE_QUIRK_APPLIED` in ASTM
+(`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3).
 The HL7 v2 `unknown-escape` and ASTM `unknown-record-type` quirks have no tolerating profile.
 
 ### US Core profiles

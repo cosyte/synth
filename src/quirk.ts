@@ -24,26 +24,31 @@ import type { SynthProfile } from "./profile.js";
  *
  * - `"suppressed"`, the profile makes the warning **disappear** (HL7 v2: a `defineHl7Profile`
  *   `customSegments` claim suppresses `HL7_UNKNOWN_SEGMENT` for a declared Z-segment).
- * - `"rebadged"`, the profile **downgrades** the warning to the value-free `PROFILE_QUIRK_APPLIED`
- *   marker with `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile`
- *   `profileQuirkApplied`).
+ * - `"rebadged"`, the profile **downgrades** the warning to the value-free re-badge marker
+ *   (`PROFILE_QUIRK_APPLIED`, `CCDA_PROFILE_QUIRK_APPLIED` or `ASTM_PROFILE_QUIRK_APPLIED`) with
+ *   `expected: true` (C-CDA `defineCcdaProfile` / ASTM `defineAstmProfile` `profileQuirkApplied`).
  * - `"bare"`, no shipped profile tolerates it; the quirk targets a real coded leniency a consumer can
  *   tolerate via their own `defineHl7Profile`/`defineAstmProfile`, but no built-in re-badges it.
  */
 export type QuirkProfileDisposition = "suppressed" | "rebadged" | "bare";
 
 /**
- * The stable, value-free re-badge code the ASTM parser and the 0.1 line of the C-CDA parser emit when
- * a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it `CCDA_PROFILE_QUIRK_APPLIED`,
- * and {@link profileTolerated} accepts either. HL7 v2 has no equivalent (it suppresses instead: see
- * {@link QuirkProfileDisposition}).
+ * The stable, value-free re-badge code the 0.1 and 0.2 lines of the ASTM parser and the 0.1 line of
+ * the C-CDA parser emit when a profile tolerates a quirk. The 0.2 line of `@cosyte/ccda` spells it
+ * `CCDA_PROFILE_QUIRK_APPLIED` and the 0.3 line of `@cosyte/astm` `ASTM_PROFILE_QUIRK_APPLIED`, and
+ * {@link profileTolerated} accepts each of the three. HL7 v2 has no equivalent (it suppresses
+ * instead: see {@link QuirkProfileDisposition}).
  */
 export const PROFILE_QUIRK_APPLIED = "PROFILE_QUIRK_APPLIED";
 
-/** Every spelling of the re-badge code: {@link PROFILE_QUIRK_APPLIED} and the C-CDA 0.2 one. */
+/**
+ * Every spelling of the re-badge code: {@link PROFILE_QUIRK_APPLIED}, the C-CDA 0.2 one, and the
+ * ASTM 0.3 one.
+ */
 const REBADGE_CODES: readonly string[] = Object.freeze([
   PROFILE_QUIRK_APPLIED,
   "CCDA_PROFILE_QUIRK_APPLIED",
+  "ASTM_PROFILE_QUIRK_APPLIED",
 ]);
 
 /**
@@ -125,7 +130,8 @@ export interface QuirkProfiledVerdict {
   /**
    * `true` iff the profile handled the quirk as its disposition declares: `"suppressed"` ⇒ the intended
    * code is gone; `"rebadged"` ⇒ the intended code is gone and the re-badge code is present
-   * (`PROFILE_QUIRK_APPLIED`, or `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2).
+   * (`PROFILE_QUIRK_APPLIED`, `CCDA_PROFILE_QUIRK_APPLIED` from `@cosyte/ccda` 0.2, or
+   * `ASTM_PROFILE_QUIRK_APPLIED` from `@cosyte/astm` 0.3).
    */
   readonly tolerated: boolean;
 }

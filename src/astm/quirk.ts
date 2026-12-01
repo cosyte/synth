@@ -3,8 +3,9 @@
  * *structure* of an otherwise spec-clean record report (built through `@cosyte/astm`'s
  * `buildAstmMessage`) so it round-trips through `parseAstmRecords` to **exactly** one intended, stable
  * warning code: a code in the parser's `defineAstmProfile` tolerable set. Where a built-in public
- * profile tolerates the quirk, the warning is **re-badged** to the value-free `PROFILE_QUIRK_APPLIED`
- * marker (`expected: true`), exactly as the parser's `profileQuirkApplied` does.
+ * profile tolerates the quirk, the warning is **re-badged** to the value-free
+ * `ASTM_PROFILE_QUIRK_APPLIED` marker (`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3, with
+ * `expected: true`), exactly as the parser's `profileQuirkApplied` does.
  *
  * The deviation is applied **post-serialize** on the record stream. Two quirks ship:
  *
@@ -180,7 +181,8 @@ export function generateAstmQuirk(options: GenerateAstmQuirkOptions): QuirkArtif
 /**
  * Round-trip an ASTM quirk artifact through `@cosyte/astm` and report the intended-warning verdict: a bare
  * parse must produce **exactly** the intended code, and, when a built-in public
- * profile tolerates the quirk, the profiled parse must re-badge it to `PROFILE_QUIRK_APPLIED`.
+ * profile tolerates the quirk, the profiled parse must re-badge it to `ASTM_PROFILE_QUIRK_APPLIED`
+ * (`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3).
  *
  * @param artifact - The quirk artifact (from {@link generateAstmQuirk}).
  * @returns The {@link QuirkRoundTripResult}.

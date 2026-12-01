@@ -284,8 +284,9 @@ the realistic vendor deviations real traffic carries, and surfaces exactly the r
 quirk vocabulary **is the parsers' own profile systems**: a quirk deviates the message _structure_ so it
 round-trips to **exactly one intended, stable warning code** (the **intended-warning contract**), and
 where a built-in **public** parser profile claims the deviation, it round-trips cleanly under it
-(suppressed, or re-badged to the parser's `PROFILE_QUIRK_APPLIED` code). A quirk never introduces a
-real-looking value: it changes shape, never provenance, so the synthetic-safety gate still passes.
+(suppressed, or re-badged to the parser's re-badge code, such as `ASTM_PROFILE_QUIRK_APPLIED`). A
+quirk never introduces a real-looking value: it changes shape, never provenance, so the
+synthetic-safety gate still passes.
 
 Quirks ship for the three richest profile systems, **HL7 v2, C-CDA, and ASTM**:
 

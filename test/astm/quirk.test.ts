@@ -1,7 +1,8 @@
 /**
  * ASTM **quirk generation** tests. The intended-warning contract: every quirk fixture
  * bare-parses to **exactly** the intended `@cosyte/astm` warning code, and where a public built-in
- * profile tolerates it, the profiled parse re-badges it to `PROFILE_QUIRK_APPLIED`. Plus seed-
+ * profile tolerates it, the profiled parse re-badges it to `ASTM_PROFILE_QUIRK_APPLIED`
+ * (`PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3). Plus seed-
  * determinism, the fail-closed `SYNTH_UNSUPPORTED_QUIRK`, and synthetic-safety (the P record is
  * untouched).
  */
@@ -19,12 +20,18 @@ import {
   ASTM_QUIRKS,
   type AstmQuirkName,
 } from "../../src/astm/index.js";
-import { PROFILE_QUIRK_APPLIED, SynthError, SYNTH_FATAL_CODES } from "../../src/index.js";
+import { SynthError, SYNTH_FATAL_CODES, profileTolerated } from "../../src/index.js";
+import { astmPeer } from "../../src/peers.js";
 import { checkProperty } from "../_helpers/property.js";
 
 const QUIRKS = Object.keys(ASTM_QUIRKS) as AstmQuirkName[];
 const seed = (): fc.Arbitrary<number> => fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const FIXTURES = join(__dirname, "..", "fixtures", "astm", "quirk");
+/** The re-badge code the installed `@cosyte/astm` emits, read from its own warning registry. */
+const INSTALLED_REBADGE_CODE: string = (() => {
+  const codes: Readonly<Record<string, string>> = astmPeer().ASTM_WARNING_CODES;
+  return codes["ASTM_PROFILE_QUIRK_APPLIED"] ?? codes["PROFILE_QUIRK_APPLIED"] ?? "";
+})();
 
 describe("ASTM quirk registry", () => {
   it("targets the expected codes", () => {
@@ -61,7 +68,15 @@ describe("ASTM intended-warning contract (mandatory)", () => {
     expect(rt.withProfile?.profileName).toBe("referenceCorpus");
     expect(rt.withProfile?.disposition).toBe("rebadged");
     expect(rt.withProfile?.tolerated).toBe(true);
-    expect(rt.withProfile?.warnings).toContain(PROFILE_QUIRK_APPLIED);
+    // `PROFILE_QUIRK_APPLIED` before `@cosyte/astm` 0.3, `ASTM_PROFILE_QUIRK_APPLIED` from 0.3 on.
+    expect(rt.withProfile?.warnings).toContain(INSTALLED_REBADGE_CODE);
+  });
+
+  it("the re-badge code the installed parser emits is recognised as a re-badge", () => {
+    expect(INSTALLED_REBADGE_CODE).toMatch(/^(?:ASTM_)?PROFILE_QUIRK_APPLIED$/);
+    expect(
+      profileTolerated("rebadged", ["ASTM_UNKNOWN_ESCAPE_SEQUENCE"], [INSTALLED_REBADGE_CODE]),
+    ).toBe(true);
   });
 
   it("the `unknown-record-type` quirk is bare, no built-in profile verdict", () => {

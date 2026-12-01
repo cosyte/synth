@@ -169,7 +169,7 @@
     }
   },
   "peerDependencies": {
-    "@cosyte/astm": "^0.1.6 || ^0.2.0",
+    "@cosyte/astm": "^0.1.6 || ^0.2.0 || ^0.3.0",
     "@cosyte/ccda": "^0.1.6 || ^0.2.0",
     "@cosyte/deid": "^0.1.5 || ^0.2.0",
     "@cosyte/fhir": "^0.1.8 || ^0.2.0",
@@ -258,7 +258,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@changesets/cli": "2.31.0",
-    "@cosyte/astm": "^0.2.0",
+    "@cosyte/astm": "^0.3.0",
     "@cosyte/bench": "^0.1.1",
     "@cosyte/ccda": "^0.2.0",
     "@cosyte/deid": "^0.2.3",
