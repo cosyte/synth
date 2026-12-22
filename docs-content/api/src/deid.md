@@ -1,13 +1,17 @@
 # src/deid
 
-`@cosyte/synth/deid`, the **`@cosyte/deid` pairing loop**: a deterministic,
-seeded **co-validation harness** for the `synth` ⇄ `deid` pair.
+`@cosyte/synth/deid`, the **`@cosyte/deid` pairing loop**: a seeded
+**co-validation harness** for the `synth` ⇄ `deid` pair.
 
 For each covered format it **generates** a spec-clean synthetic artifact through `@cosyte/synth`'s own
 generators, **enumerates** the distinctive synthetic PHI sentinels planted at the patient loci,
 **de-identifies** it through `@cosyte/deid`, and **verifies** that every planted sentinel is gone from
 the de-identified output while the clinical payload survives. A surviving sentinel is a hard failure;
 an over-scrubbed clinical value is a hard failure.
+
+**What the seed fixes.** The generated artifact depends only on the seed, on the same `synth` and
+parser versions. The de-identified output also depends on the installed `@cosyte/deid` version and,
+from 0.2.5, on the calendar year of the run: a birth year that shows an age over 89 is removed.
 
 **Scope & honesty.** This proves *the pair works on `synth`'s own output*: it
 is **not** an independent audit of `@cosyte/deid` against real-world documents. The sentinels are
@@ -173,7 +177,8 @@ Probed clinical tokens missing after de-identification (over-scrub), **must be e
 
 > `readonly` **deidentified**: `string`
 
-The serialized de-identified artifact (`@cosyte/deid`'s output).
+The serialized de-identified artifact (`@cosyte/deid`'s output). It depends on the installed
+`@cosyte/deid` version and, from 0.2.5, on the calendar year of the run, as well as on the seed.
 
 ##### format
 
@@ -203,7 +208,7 @@ Every distinctive synthetic PHI sentinel `synth` planted at a patient locus of t
 
 > `readonly` **seed**: `number`
 
-The seed, the same seed yields the same artifact and the same verdict.
+The seed: the same seed yields the same generated artifact.
 
 ##### survivors
 
@@ -279,7 +284,7 @@ The HL7 v2 message family to generate. Defaults to `"ORU^R01"` (a PHI- and clini
 
 > `readonly` `optional` **seed?**: `number`
 
-The seed: the same seed yields the same artifact and the same verdict. Defaults to `0`.
+The seed: the same seed yields the same generated artifact. Defaults to `0`.
 
 ***
 
