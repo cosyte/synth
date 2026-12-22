@@ -212,7 +212,9 @@ Quirk names are in the [quirk catalog](./quirk-catalog.md#astm).
 
 ## Pairing loop options
 
-Subpath `@cosyte/synth/deid`, run through `@cosyte/deid`.
+Subpath `@cosyte/synth/deid`, run through `@cosyte/deid`. The de-identified output also depends on
+the installed `@cosyte/deid` version and on the year of the run
+([What the same seed gives](./guides-deid.md#what-the-same-seed-gives)).
 
 | Loop                   | Options                     | Defaults            | Values                                    |
 | ---------------------- | --------------------------- | ------------------- | ----------------------------------------- |
