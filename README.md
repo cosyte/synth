@@ -319,11 +319,14 @@ vendor-attributed corpus** to ground.
 
 ### Co-validate with `@cosyte/deid` (the pairing loop)
 
-The `@cosyte/synth/deid` subpath is a deterministic **closed-loop co-validation harness** for the
+The `@cosyte/synth/deid` subpath is a seeded **closed-loop co-validation harness** for the
 `synth` ⇄ `deid` pair: it **generates** an artifact, **plants** distinctive synthetic PHI
 sentinels at the patient loci, **de-identifies** it through `@cosyte/deid`, and **verifies** every
 sentinel is gone from the output (a surviving sentinel is a hard failure) while the clinical payload
-survives (the over-scrub guard).
+survives (the over-scrub guard). The generated artifact depends only on the seed, on the same `synth`
+and parser versions. The de-identified output also depends on the installed `@cosyte/deid` version
+and, from 0.2.5, on the calendar year of the run, because a birth year that shows an age over 89 is
+removed.
 
 ```ts
 import {

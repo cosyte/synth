@@ -8,7 +8,7 @@ description: "Generate fixtures with planted synthetic identifiers, de-identify 
 # Check a de-identifier with the pairing loop
 
 `@cosyte/synth` makes data that looks like PHI and holds none; `@cosyte/deid` removes PHI. The
-`@cosyte/synth/deid` subpath runs one through the other, deterministically, from a seed:
+`@cosyte/synth/deid` subpath runs one through the other, starting from a seed:
 
 1. **Generate** an artifact with the `synth` generators.
 2. **List** the synthetic identifiers `synth` planted at the patient fields (the sentinels).
@@ -67,16 +67,29 @@ summary.totalSurvivors; // => 0
 summary.totalClinicalScrubbed; // => 0
 ```
 
-## The same seed gives the same result
+## What the same seed gives
 
-The loop depends only on the seed: the same seed gives the same artifact, the same de-identified
-output, and the same sentinels.
+The generated artifact (`original`) depends only on the seed, on the same versions of `synth` and
+the parser that builds it. The rest of the result comes from `@cosyte/deid`:
+
+- **The installed version.** Another release can remove or replace more, so `deidentified` and the
+  list of sentinels (`planted`) can differ between two versions of `@cosyte/deid`.
+- **The calendar year of the run**, from `@cosyte/deid` 0.2.5. A birth year that shows an age over
+  89 is removed, and the age is counted from the current year (in UTC). The same seed can keep a
+  birth year in one year and lose it in the next.
+
+On one version and in one year, the same seed gives the same result:
 
 ```ts runnable
 import { fhirDeidLoop } from "@cosyte/synth/deid";
 
 fhirDeidLoop({ seed: 7 }).deidentified === fhirDeidLoop({ seed: 7 }).deidentified; // => true
 ```
+
+To compare `deidentified` with a stored copy, pin the exact version of `@cosyte/deid` beside `synth`
+and the parsers, and hold the clock at a fixed date while the loop runs. In Vitest,
+`vi.useFakeTimers({ now: Date.UTC(2026, 0, 1), toFake: ["Date"] })` holds the date and leaves the
+timers real.
 
 ## See which formats are skipped
 
