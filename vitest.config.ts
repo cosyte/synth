@@ -45,5 +45,6 @@ export default cosyteVitest({
     // floor for the whole-corpus suites. A genuinely slow test takes its own ceiling instead.
     testTimeout: 10_000,
     hookTimeout: 10_000,
+    globalSetup: ["test/global-setup.ts"],
   },
 });

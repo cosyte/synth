@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,6 +16,7 @@ import { ASTM_QUIRKS } from "../src/astm/index.js";
 import { CCDA_QUIRKS } from "../src/ccda/index.js";
 import { HL7_QUIRKS } from "../src/hl7/index.js";
 import type { QuirkDescriptor } from "../src/index.js";
+import { sharedBuild } from "./_helpers/shared-build.js";
 
 /**
  * The docs.cosyte.com pages in `docs-content/`, held to the code they describe.
@@ -24,7 +24,8 @@ import type { QuirkDescriptor } from "../src/index.js";
  * - Every TypeScript and JavaScript sample on a hand-written page runs, through the shared sample
  *   runner, against the BUILT package (the bundled `dist/*.mjs`, which is what an installer loads;
  *   the runner executes each block as a standalone module, so it cannot resolve the source's
- *   internal `.js` imports). The shared CI gate runs `test` before `build`, so `dist/` is built here.
+ *   internal `.js` imports). The shared CI gate runs `test` before `build`, so the suite builds
+ *   `dist/` itself, once per run (`_helpers/shared-build.ts`).
  * - Every sample also compiles against the package's types, with the repository's strict settings:
  *   the runner strips types without checking them.
  * - Every TypeScript sample in `README.md` runs the same way, in a suite of its own.
@@ -61,15 +62,7 @@ const resolve = (specifier: string): string | undefined => {
   return entry === undefined ? undefined : pathToFileURL(entry).href;
 };
 
-beforeAll(() => {
-  // Through a shell on Windows only, where `pnpm` is a `.cmd` file a process cannot start without
-  // one. The command and its arguments are fixed here, so the shell reads nothing from outside.
-  execFileSync("pnpm", ["build"], {
-    cwd: root,
-    stdio: "inherit",
-    shell: process.platform === "win32",
-  });
-}, 120_000);
+beforeAll(sharedBuild, 120_000);
 
 /** The hand-written pages: every `.md` file at the top of `docs-content/`, not the generated `api/`. */
 const pages = readdirSync(docsDir)
