@@ -73,7 +73,7 @@ jobs:
   # `mutation` only while its input below stays on. Every caller of a shared workflow here names
   # the same published reference.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
+    uses: cosyte/.github/.github/workflows/ci.yml@bbba45503066df18858864486768487090259342 # workflows-2026-12-21-bbba45503066
     with:
       os: '["ubuntu-latest", "macos-latest", "windows-latest"]'
       run-phi-scan: true
@@ -457,7 +457,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: cosyte/.github
-          ref: ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
+          ref: bbba45503066df18858864486768487090259342 # workflows-2026-12-21-bbba45503066
           path: .cosyte-release-tooling
           persist-credentials: false
 
