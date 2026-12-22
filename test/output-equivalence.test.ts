@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { serializeCcda } from "@cosyte/ccda";
 import { serializeResource, type FhirComplex } from "@cosyte/fhir";
@@ -669,7 +669,21 @@ function digests(): Record<string, string> {
   return out;
 }
 
+/**
+ * The date the corpus is read at. `@cosyte/deid` removes a birth year that is 90 or more years
+ * before the current year, so without a fixed date the loops' digests would move on a New Year
+ * with no change here. Only `Date` is held: the timers stay real.
+ */
+const READ_AT = Date.UTC(2026, 11, 22);
+
 describe("output equivalence against the digests captured before the work", () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ now: READ_AT, toFake: ["Date"] });
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it("generates every observation of the corpus exactly as before", () => {
     const head = digests();
     if (capture) {
