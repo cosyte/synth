@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   nightly:
-    uses: cosyte/.github/.github/workflows/nightly-properties.yml@bbba45503066df18858864486768487090259342 # workflows-2026-11-28-bbba45503066df18858864486768487090259342
+    uses: cosyte/.github/.github/workflows/nightly-properties.yml@bbba45503066df18858864486768487090259342 # workflows-2026-12-21-bbba45503066
     with:
       # The files that hold properties only: nothing else reads the depth, so the rest of the suite
       # would add time and no cases. `pnpm test:property` lifts the 10 s default test timeout, and a
