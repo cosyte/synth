@@ -34,7 +34,7 @@ importers:
         version: 0.2.0(fast-check@4.11.1)
       '@cosyte/deid':
         specifier: ^0.2.3
-        version: 0.2.3(@cosyte/ccda@0.2.0(fast-check@4.11.1))(@cosyte/fhir@0.2.1(fast-check@4.11.1))(@cosyte/hl7@0.2.1(fast-check@4.11.1))(@cosyte/ncpdp@0.2.0(fast-check@4.11.1))(@cosyte/x12@0.2.1(fast-check@4.11.1))
+        version: 0.2.21(@cosyte/ccda@0.2.0(fast-check@4.11.1))(@cosyte/fhir@0.2.1(fast-check@4.11.1))(@cosyte/hl7@0.2.1(fast-check@4.11.1))(@cosyte/ncpdp@0.2.0(fast-check@4.11.1))(@cosyte/x12@0.2.1(fast-check@4.11.1))
       '@cosyte/eslint-config':
         specifier: ^0.1.4
         version: 0.1.6(eslint@10.14.0)(typescript@5.9.3)
@@ -425,16 +425,16 @@ packages:
       fast-check:
         optional: true
 
-  '@cosyte/deid@0.2.3':
-    resolution: {integrity: sha512-ST7MvKdf3PEuluj6L1c0xkQNnV30rGMXj0A2LpzBB1JqUFNGi4Xy8wlBxGRSBBKm6oGou2OpS9xULKV41VlwOg==}
+  '@cosyte/deid@0.2.21':
+    resolution: {integrity: sha512-XT3/hmcYnvdaF/q7C+DaWcHgxcLlwY06NPKhTyhwlMfxShrWhrxC8vERCJc5HDlzk2QP6MfjUg87P8q0UCvcNQ==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
-      '@cosyte/ccda': ^0.1.0
-      '@cosyte/dicom': ^0.1.0
-      '@cosyte/fhir': ^0.1.0
-      '@cosyte/hl7': ^0.1.0
-      '@cosyte/ncpdp': ^0.1.0
-      '@cosyte/x12': ^0.1.0
+      '@cosyte/ccda': ^0.1.6 || ^0.2.0
+      '@cosyte/dicom': ^0.1.11 || ^0.2.0
+      '@cosyte/fhir': ^0.1.8 || ^0.2.0
+      '@cosyte/hl7': ^0.1.8 || ^0.2.0
+      '@cosyte/ncpdp': ^0.1.6 || ^0.2.0
+      '@cosyte/x12': ^0.1.10 || ^0.2.0
     peerDependenciesMeta:
       '@cosyte/ccda':
         optional: true
@@ -3364,7 +3364,7 @@ snapshots:
     optionalDependencies:
       fast-check: 4.11.1
 
-  '@cosyte/deid@0.2.3(@cosyte/ccda@0.2.0(fast-check@4.11.1))(@cosyte/fhir@0.2.1(fast-check@4.11.1))(@cosyte/hl7@0.2.1(fast-check@4.11.1))(@cosyte/ncpdp@0.2.0(fast-check@4.11.1))(@cosyte/x12@0.2.1(fast-check@4.11.1))':
+  '@cosyte/deid@0.2.21(@cosyte/ccda@0.2.0(fast-check@4.11.1))(@cosyte/fhir@0.2.1(fast-check@4.11.1))(@cosyte/hl7@0.2.1(fast-check@4.11.1))(@cosyte/ncpdp@0.2.0(fast-check@4.11.1))(@cosyte/x12@0.2.1(fast-check@4.11.1))':
     optionalDependencies:
       '@cosyte/ccda': 0.2.0(fast-check@4.11.1)
       '@cosyte/fhir': 0.2.1(fast-check@4.11.1)
