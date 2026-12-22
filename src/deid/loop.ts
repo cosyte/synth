@@ -6,8 +6,7 @@
  * PHI sentinels `@cosyte/synth` planted at its patient loci → run it through `@cosyte/deid` → verify
  * every planted sentinel is gone from the de-identified output** (a surviving sentinel is a hard
  * failure), **and that the non-PHI clinical content survived** (the over-scrub guard). It is
- * deterministic and seeded, and it does **not** change what the generators emit: it consumes their
- * output.
+ * seeded, and it does **not** change what the generators emit: it consumes their output.
  *
  * **Honesty line (governs the whole module).** This is a **co-validation harness**, not an independent
  * audit of `@cosyte/deid` against real-world data. It proves *the pair works on `synth`'s own output*:
@@ -73,7 +72,7 @@ export interface DeidLoopResult {
   readonly format: DeidLoopFormat;
   /** The concrete artifact label (e.g. `"ORU^R01"`, `"837P"`, `"CCD"`). */
   readonly artifact: string;
-  /** The seed, the same seed yields the same artifact and the same verdict. */
+  /** The seed: the same seed yields the same generated artifact. */
   readonly seed: number;
   /** Every distinctive synthetic PHI sentinel `synth` planted at a patient locus of the artifact. */
   readonly planted: readonly DeidSentinel[];
@@ -85,7 +84,10 @@ export interface DeidLoopResult {
   readonly clinicalScrubbed: readonly string[];
   /** The spec-clean serialized artifact (before de-identification). */
   readonly original: string;
-  /** The serialized de-identified artifact (`@cosyte/deid`'s output). */
+  /**
+   * The serialized de-identified artifact (`@cosyte/deid`'s output). It depends on the installed
+   * `@cosyte/deid` version and, from 0.2.5, on the calendar year of the run, as well as on the seed.
+   */
   readonly deidentified: string;
   /** `true` iff sentinels were planted, none survived, and nothing clinical was over-scrubbed. */
   readonly pass: boolean;
